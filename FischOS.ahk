@@ -101,7 +101,19 @@ AddNav(page, x, y, label) {
 
 PageAdd(page, kind, options, value := "") {
     global MAIN, PAGES
+    ; AHK v2 applies font styling with SetFont(), not control options.
+    fontOptions := ""
+    if RegExMatch(options, "s\d+", &fontSize) {
+        fontOptions .= fontSize[0] " "
+        options := RegExReplace(options, "s\d+")
+    }
+    if RegExMatch(options, "\bbold\b") {
+        fontOptions .= "bold "
+        options := RegExReplace(options, "\bbold\b")
+    }
     c := MAIN.Add(kind, options, value)
+    if fontOptions
+        c.SetFont(Trim(fontOptions), "Segoe UI")
     PAGES[page].Push(c)
     c.Visible := false
     return c
