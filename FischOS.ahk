@@ -168,13 +168,13 @@ BuildFishingPage() {
     PageButton("Fishing", 274, 278, 190, 32, "▶  Start V11 Fishing", (*) => StartFishingGate(), true)
     PageButton("Fishing", 478, 278, 150, 32, "■  Stop V11", (*) => StopV11())
 
-    PageText("Fishing", "x254 y336 w400 h24 s13 bold cFFFFFF", "Startup preferences")
-    UI["LowerGraphics"] := PageCheck("Fishing", "x274 y374 w300 h24 cECF7FF", "Lower graphics while running")
-    UI["CameraMode"] := PageCheck("Fishing", "x274 y408 w300 h24 cECF7FF", "Enable camera mode")
-    UI["Zoom"] := PageCheck("Fishing", "x274 y442 w300 h24 cECF7FF", "Zoom camera in")
-    UI["LookDown"] := PageCheck("Fishing", "x274 y476 w300 h24 cECF7FF", "Look camera down")
-    UI["Blur"] := PageCheck("Fishing", "x274 y510 w300 h24 cECF7FF", "Blur camera")
-    PageText("Fishing", "x650 y374 w400 h82 Background142538 cB4C9DB", "Compatibility note\nRoblox windowed mode is recommended. Keep the same UI navigation key in Fisch and in your macro profile. These options are saved but are not applied until the fishing engine is calibrated.")
+    PageText("Fishing", "x254 y336 w400 h24 s13 bold cFFFFFF", "Saved preferences (not applied)")
+    UI["LowerGraphics"] := PageCheck("Fishing", "x274 y374 w300 h24 cECF7FF", "Preference: lower graphics")
+    UI["CameraMode"] := PageCheck("Fishing", "x274 y408 w300 h24 cECF7FF", "Preference: camera mode")
+    UI["Zoom"] := PageCheck("Fishing", "x274 y442 w300 h24 cECF7FF", "Preference: zoom camera in")
+    UI["LookDown"] := PageCheck("Fishing", "x274 y476 w300 h24 cECF7FF", "Preference: look camera down")
+    UI["Blur"] := PageCheck("Fishing", "x274 y510 w300 h24 cECF7FF", "Preference: blur camera")
+    PageText("Fishing", "x650 y374 w400 h82 Background142538 cB4C9DB", "Compatibility note\nRoblox windowed mode is recommended. Keep the same UI navigation key in Fisch and in your macro profile. These values are saved in FischOS.ini for reference only. This build does not apply them to Roblox or modify V11.")
 }
 
 BuildHuntWatchPage() {
