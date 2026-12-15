@@ -79,7 +79,7 @@ BuildGui() {
     MAIN.AddText("x224 y0 w896 h64 Background1A3045", "")
     MAIN.SetFont("s9 cB4C9DB", "Segoe UI")
     MAIN.AddText("x250 y22 w460 h20", "FISCH  /  AUTOMATION WORKSPACE")
-    MAIN.AddText("x930 y22 w165 h20 Right", "v0.5.0  •  FROSTFALL")
+    MAIN.AddText("x930 y22 w165 h20 Right", "v0.6.0  •  FROSTFALL")
 
     for pageName in ["Overview", "Fishing", "Hunt Watch", "Appraise", "Duplicates", "Settings", "Logs"]
         PAGES[pageName] := []
@@ -120,7 +120,7 @@ PageButton(page, x, y, w, h, label, callback, accent := false) {
 
 BuildOverviewPage() {
     PageText("Overview", "x254 y88 w500 h34 s20 bold cFFFFFF", "Control room")
-    PageText("Overview", "x254 y124 w700 h22 cB4C9DB", "A clean control panel for Fisch automation and appraisal workflows.")
+    PageText("Overview", "x254 y124 w700 h22 cB4C9DB", "A clean control panel for Fisch screen tools, hunt alerts and appraisal workflows.")
     PageText("Overview", "x254 y170 w250 h112 Background142538 cFFFFFF", "")
     PageText("Overview", "x274 y186 w210 h20 cB4C9DB", "MACRO STATUS")
     UI["Status"] := PageText("Overview", "x274 y215 w210 h34 s20 bold c8ECBF0", "IDLE")
@@ -141,7 +141,7 @@ BuildOverviewPage() {
     PageText("Overview", "x274 y462 w790 h54 cD9E9F5", "FischOS launches your locally supplied Asphalt Cake V11 file as a separate AutoHotkey v1 process. The original V11 source remains unmodified; its P / O / M controls stay with V11. Falling snow is a lightweight click-through visual overlay.")
 
     PageText("Overview", "x254 y548 w832 h24 s12 bold cFFFFFF", "QUICK CONTROLS")
-    PageText("Overview", "x254 y580 w832 h56 cB4C9DB", "V11: P Start / stop  ·  O Reload  ·  M Exit     FischOS: F5/F6/F7 calibration  ·  F8 Emergency stop  ·  F9/F10 OCR region")
+    PageText("Overview", "x254 y580 w832 h56 cB4C9DB", "V11: P Start / stop  ·  O Reload  ·  M Exit     FischOS: F5/F6/F7 calibration  ·  F8 Emergency stop  ·  F9/F10 appraisal OCR  ·  F11/F12 Hunt Watch")
 }
 
 BuildFishingPage() {
@@ -737,7 +737,7 @@ UpdateHuntRoiLabel() {
 ; ----------------------------- HUNT WATCH -----------------------------------
 
 StartHuntWatch() {
-    global HUNT_ACTIVE, HUNT_LAST_MATCH, COORDS, UI
+    global HUNT_ACTIVE, HUNT_LAST_MATCH, COORDS, UI, APP_NAME
     if !COORDS["HuntX1"] || !COORDS["HuntY1"] || !COORDS["HuntX2"] || !COORDS["HuntY2"] {
         MsgBox("Set the Hunt Watch screen region first using F11 and F12 while Roblox is visible.", APP_NAME, "Icon!")
         return
