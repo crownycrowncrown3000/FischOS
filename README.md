@@ -42,3 +42,9 @@ FischOS is an independent companion and is not affiliated with Asphalt Cake or R
 ## Appraisal and safety
 
 The appraisal assistant uses calibrated screen coordinates and Windows OCR. It stops on uncertain OCR and should be tested with inexpensive fish first. Appraise Anywhere requires ownership of the gamepass and its UI visible. Duplicate swapping relies on manually configured inventory layout and same-species fish. Check Roblox and game rules before using automation.
+
+## Download
+
+[Download the latest FischOS ZIP from GitHub](https://github.com/crownycrowncrown3000/FischOS/archive/refs/heads/main.zip) or visit the [Frostfall website](https://fischos.vercel.app/).
+
+The ZIP contains FischOS only. Obtain Asphalt Cake's original V11 script separately from the creator's official Discord (Old Fisch Macros); it is intentionally not bundled.
