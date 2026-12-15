@@ -35,7 +35,7 @@ Download the current source package from [GitHub ZIP](https://github.com/crownyc
 4. Open Fisch and click **Start Fishing**. Select the V11 script and AutoHotkey v1 executable when prompted. Use **Change V11 files** on the Fishing page to reset those saved paths later.
 5. For Auto Appraise, open Fisch and display the fish details panel. Hover the Appraise button and press F5; optionally calibrate the confirmation button with F6.
 6. Calibrate the fish-details OCR region with F9 (top-left) and F10 (bottom-right). Enter the exact fish name and choose the mutations and attributes to keep.
-7. For duplicate-slot handling, configure the manual inventory counts/grid and press F7 over the first slot.
+7. For duplicate-slot handling, enable the duplicate-swap checkbox, configure the manual inventory counts/grid, and press F7 over the first slot. Duplicate swapping is off by default.
 8. For Hunt Watch, use F11/F12 to mark the on-screen announcement/chat region, enter comma-separated keywords, and start the watcher.
 
 ## Hotkeys
@@ -68,7 +68,7 @@ FischOS is independent and is not affiliated with Asphalt Cake or Roblox. No IRU
 - Auto Appraise and Hunt Watch share the OCR helper and cannot run simultaneously.
 - Appraisal stops on OCR errors, an invalid screen region, or a fish-name mismatch. OCR can still misread text, and text-based mutation matching is not a guarantee against accidental rerolls.
 - Supervise every appraisal run and test with inexpensive fish. Do not rely on OCR as perfect protection.
-- Recalibrate after changing screen resolution, display scaling, or the Roblox window layout.
+- Recalibrate after changing screen resolution, display scaling, or the Roblox window layout. Screen regions are validated against individual monitors.
 - Hunt Watch only reads the selected screen region and sends local alerts; it does not automate hunt interactions.
 - FischOS does not read Roblox memory, inject into Roblox, or invoke game remotes. Normal screen automation may still be restricted by Roblox or Fisch rules.
 
