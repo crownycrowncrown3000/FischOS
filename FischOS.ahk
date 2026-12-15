@@ -14,6 +14,9 @@ SetTitleMatchMode 2
 CoordMode "Mouse", "Screen"
 
 global APP_NAME := "FischOS"
+global V11_PID := 0
+global V11_MACRO_PATH := IniRead(A_ScriptDir "\\FischOS.ini", "V11", "MacroPath", "")
+global AHK_V1_PATH := IniRead(A_ScriptDir "\\FischOS.ini", "V11", "InterpreterPath", "")
 global SNOW_GUI := 0
 global SNOW_FLAKES := []
 global SNOW_VISIBLE := false
@@ -72,7 +75,7 @@ BuildGui() {
     MAIN.AddText("x224 y0 w896 h64 Background1A3045", "")
     MAIN.SetFont("s9 cB4C9DB", "Segoe UI")
     MAIN.AddText("x250 y22 w460 h20", "FISCH  /  AUTOMATION WORKSPACE")
-    MAIN.AddText("x930 y22 w165 h20 Right", "v0.4.0  •  AHK v2")
+    MAIN.AddText("x930 y22 w165 h20 Right", "v0.5.0  •  FROSTFALL")
 
     for pageName in ["Overview", "Fishing", "Appraise", "Duplicates", "Settings", "Logs"]
         PAGES[pageName] := []
@@ -125,26 +128,26 @@ BuildOverviewPage() {
 
     PageButton("Overview", 254, 298, 832, 38, "❄  Start Fishing", (*) => StartFishingGate(), true)
     PageButton("Overview", 254, 350, 150, 42, "✧  Start Appraise", (*) => StartAppraise(), true)
-    PageButton("Overview", 416, 350, 120, 42, "■  Stop", (*) => StopAppraise("Stopped by user"))
+    PageButton("Overview", 416, 350, 120, 42, "■  Stop All", (*) => StopAllModules())
     PageButton("Overview", 548, 350, 150, 42, "⚙  Configure", (*) => ShowPage("Appraise"))
 
     PageText("Overview", "x254 y414 w832 h112 Background142538", "")
     PageText("Overview", "x274 y430 w790 h24 s12 bold cFFFFFF", "CURRENT BUILD NOTES")
-    PageText("Overview", "x274 y462 w790 h54 cD9E9F5", "Auto Appraise uses calibrated screen coordinates and Windows OCR. Fishing/reel tracking is gated until the verified official Asphalt Cake V11 source and reuse permission are available. Falling snow is a lightweight visual overlay and does not intercept clicks.")
+    PageText("Overview", "x274 y462 w790 h54 cD9E9F5", "FischOS launches your locally supplied Asphalt Cake V11 file as a separate AutoHotkey v1 process. The original V11 source remains unmodified; its P / O / M controls stay with V11. Falling snow is a lightweight click-through visual overlay.")
 
     PageText("Overview", "x254 y548 w832 h24 s12 bold cFFFFFF", "QUICK CONTROLS")
-    PageText("Overview", "x254 y580 w832 h56 cB4C9DB", "P  Start / stop current macro     O  Reload app     M  Exit     F8  Emergency stop\nF5  Appraise button     F6  Confirm button     F7  First duplicate slot     F9/F10  OCR region corners")
+    PageText("Overview", "x254 y580 w832 h56 cB4C9DB", "V11: P Start / stop  ·  O Reload  ·  M Exit     FischOS: F5/F6/F7 calibration  ·  F8 Emergency stop  ·  F9/F10 OCR region")
 }
 
 BuildFishingPage() {
     PageText("Fishing", "x254 y88 w500 h34 s20 bold cFFFFFF", "Fishing")
-    PageText("Fishing", "x254 y124 w760 h22 cB4C9DB", "Frostfall snowfall is active. The V11 fishing engine remains gated until its official source file and reuse terms are confirmed.")
+    PageText("Fishing", "x254 y124 w760 h22 cB4C9DB", "Launch the original Asphalt Cake V11 macro as a separate AutoHotkey v1 process.")
 
     PageText("Fishing", "x254 y170 w832 h140 Background142538", "")
     PageText("Fishing", "x274 y188 w790 h24 s12 bold cFFFFFF", "AUTO-FISH ENGINE")
-    PageText("Fishing", "x274 y224 w790 h60 cD9E9F5", "Not enabled in this build. The official Asphalt Cake V11 macro is a separate AHK project; its creator-provided source file and permission to adapt or redistribute it are not included here. FischOS will not fake a timed click loop.")
-    PageButton("Fishing", 274, 278, 170, 28, "Start fishing", (*) => StartFishingGate(), true)
-    PageButton("Fishing", 456, 278, 190, 28, "Open calibration notes", (*) => MsgBox("For a tested fishing engine, the next stage needs a clear screenshot of the live shake prompt and reel minigame at your Roblox window size, plus the official AHK release if you have it.", "Fishing calibration", "Iconi"))
+    PageText("Fishing", "x274 y224 w790 h60 cD9E9F5", "FischOS does not rewrite V11. Select the official V11 script and an AutoHotkey v1 interpreter. Its original P / O / M controls remain in control while it runs.")
+    PageButton("Fishing", 274, 278, 190, 32, "▶  Start V11 Fishing", (*) => StartFishingGate(), true)
+    PageButton("Fishing", 478, 278, 150, 32, "■  Stop V11", (*) => StopV11())
 
     PageText("Fishing", "x254 y336 w400 h24 s13 bold cFFFFFF", "Startup preferences")
     UI["LowerGraphics"] := PageCheck("Fishing", "x274 y374 w300 h24 cECF7FF", "Lower graphics while running")
@@ -256,8 +259,7 @@ GuiResized(guiObj, minMax, width, height) {
 ; ----------------------------- HOTKEYS --------------------------------------
 
 RegisterHotkeys() {
-    gameOnly := (*) => WinActive("ahk_exe RobloxPlayerBeta.exe")
-    HotIf(gameOnly)
+    HotIf(IsRobloxActive)
     Hotkey("p", (*) => ToggleCurrentModule())
     Hotkey("o", (*) => Reload())
     Hotkey("m", (*) => QuitApp())
@@ -686,7 +688,86 @@ GetCheckedMutations() {
 ; ----------------------------- FISHING GATE ---------------------------------
 
 StartFishingGate() {
-    MsgBox("The V11 fishing engine is not bundled in this build. The exact creator-provided Asphalt Cake V11 AHK file and permission to adapt or redistribute it are still required. FischOS will not run an unverified copy or pretend a timed click loop is a reliable fishing macro.", APP_NAME, "Icon!")
+    global V11_PID, V11_MACRO_PATH, AHK_V1_PATH, APP_NAME, UI
+    if V11_PID && ProcessExist(V11_PID) {
+        MsgBox("The original V11 process is already running. Use its P / O / M hotkeys, or Stop V11 here.", APP_NAME, "Iconi")
+        return
+    }
+    if !V11_MACRO_PATH || !FileExist(V11_MACRO_PATH) {
+        initial := FileExist(A_ScriptDir "\\Fisch Macro V11.ahk") ? A_ScriptDir "\\Fisch Macro V11.ahk" : A_ScriptDir
+        if !FileSelectFile(&V11_MACRO_PATH, 3, initial, "Select your original Asphalt Cake V11 macro", "AutoHotkey scripts (*.ahk)")
+            return
+        IniWrite(V11_MACRO_PATH, A_ScriptDir "\\FischOS.ini", "V11", "MacroPath")
+    }
+    if !AHK_V1_PATH || !FileExist(AHK_V1_PATH) {
+        if !FileSelectFile(&AHK_V1_PATH, 3, A_ProgramFiles "\\AutoHotkey", "Select AutoHotkey v1 interpreter", "AutoHotkey executable (*.exe)")
+            return
+        IniWrite(AHK_V1_PATH, A_ScriptDir "\\FischOS.ini", "V11", "InterpreterPath")
+    }
+    try version := FileGetVersion(AHK_V1_PATH)
+    catch {
+        MsgBox("Could not read the selected interpreter version. Choose the AutoHotkey v1 executable.", APP_NAME, "Icon!")
+        return
+    }
+    if VerCompare(version, "2.0") >= 0 {
+        MsgBox("The selected interpreter is AutoHotkey " version ". V11 requires AutoHotkey v1. Select the v1 executable.", APP_NAME, "Icon!")
+        return
+    }
+    if !WinExist("ahk_exe RobloxPlayerBeta.exe") {
+        MsgBox("Open Roblox Fisch first, then start V11 again.", APP_NAME, "Icon!")
+        return
+    }
+    try {
+        Run('"' AHK_V1_PATH '" "' V11_MACRO_PATH '"', A_ScriptDir, , &V11_PID)
+        Log("Launched original Asphalt Cake V11 with AutoHotkey " version ". V11 source was not modified.")
+        UI["Status"].Text := "V11 RUNNING"
+        UI["Status"].Opt("c9BE7D7")
+        SetAppHotkeys(false)
+        SetTimer(CheckV11Process, 1000)
+    } catch as err {
+        V11_PID := 0
+        MsgBox("Could not launch V11: " err.Message, APP_NAME, "Icon!")
+    }
+}
+
+IsRobloxActive(*) => WinActive("ahk_exe RobloxPlayerBeta.exe")
+
+SetAppHotkeys(enabled) {
+    HotIf(IsRobloxActive)
+    Hotkey("p", enabled ? "On" : "Off")
+    Hotkey("o", enabled ? "On" : "Off")
+    Hotkey("m", enabled ? "On" : "Off")
+    HotIf()
+}
+
+CheckV11Process() {
+    global V11_PID, UI
+    if !V11_PID || !ProcessExist(V11_PID) {
+        V11_PID := 0
+        SetTimer(CheckV11Process, 0)
+        SetAppHotkeys(true)
+        Log("V11 process ended; FischOS hotkeys restored.")
+        UI["Status"].Text := "IDLE"
+        UI["Status"].Opt("c8ECBF0")
+    }
+}
+
+StopV11() {
+    global V11_PID, UI
+    if V11_PID && ProcessExist(V11_PID) {
+        try ProcessClose(V11_PID)
+        Log("Stopped the separate V11 process.")
+    }
+    V11_PID := 0
+    SetTimer(CheckV11Process, 0)
+    SetAppHotkeys(true)
+    UI["Status"].Text := "IDLE"
+    UI["Status"].Opt("c8ECBF0")
+}
+
+StopAllModules() {
+    StopAppraise("Stopped by user")
+    StopV11()
 }
 
 ; ----------------------------- MIDNIGHT SNOW -------------------------------
@@ -820,10 +901,12 @@ ReadPositiveInt(value, fallback) {
 Clamp(value, low, high) => Min(Max(value, low), high)
 
 QuitApp() {
-    global IS_APPRAISING, SNOW_GUI
+    global IS_APPRAISING, SNOW_GUI, V11_PID
     IS_APPRAISING := false
     SetTimer(AppraiseStep, 0)
     SetTimer(SnowfallTick, 0)
+    if V11_PID && ProcessExist(V11_PID)
+        try ProcessClose(V11_PID)
     try {
         if IsObject(SNOW_GUI)
             SNOW_GUI.Destroy()
