@@ -1,10 +1,13 @@
-# FischOS Frostfall — v0.5.0
+# FischOS Frostfall — v0.6.0
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
 FischOS keeps its Frostfall snowfall UI and adds a launcher for the user's locally supplied original Asphalt Cake Fisch Macro V11.
 
-## What's new in v0.5.0
+## What's new in v0.6.0
+
+- Adds Hunt Watch: configurable screen-region OCR keyword alerts with local sound and desktop notifications. It sends no game inputs.
+- F11/F12 calibrate the Hunt Watch text region; F9/F10 remain dedicated to appraisal OCR.
 
 - Start Fishing launches the official V11 .ahk file as a separate AutoHotkey v1 process.
 - First launch prompts for the V11 script and AutoHotkey v1 executable, then saves both paths in FischOS.ini.
