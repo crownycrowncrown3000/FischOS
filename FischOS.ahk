@@ -265,7 +265,7 @@ BuildAppraisePage() {
     PageText("Appraise", "x802 y492 w550 h46 cA2A8B1", "Requires F5/F6 calibration and a readable F9/F10 OCR region. OCR can still misread text.")
     PageButton("Appraise", 802, 568, 260, 42, "START AUTO APPRAISE", (*) => StartAppraise(), true)
     PageButton("Appraise", 1080, 568, 260, 42, "STOP APPRAISE", (*) => StopAppraise("Stopped by user"))
-    PageText("Appraise", "x802 y636 w550 h110 cA2A8B1", "Safety behavior\n• Checks the exact fish name before every cycle.\n• Stops on OCR failure or when a target mutation appears.\n• Duplicate swapping is opt-in and checks the next slot.")
+    PageText("Appraise", "x802 y636 w550 h110 cA2A8B1", "Safety behavior`n• Checks the exact fish name before every cycle.`n• Stops on OCR failure or when a target mutation appears.`n• Duplicate swapping is opt-in and checks the next slot.")
 }
 
 BuildDuplicatesPage() {
@@ -311,7 +311,7 @@ BuildSettingsPage() {
     PageButton("Settings", 174, 604, 170, 34, "SAVE SETTINGS", (*) => SaveAllSettings(), true)
     Panel("Settings", 146, 680, 1252, 156)
     PageText("Settings", "x174 y704 w1100 h22 s10 bold cA2A8B1", "HOTKEY REFERENCE")
-    PageText("Settings", "x174 y742 w1150 h64 cDDE3E9", "P  Start / stop current module     O  Reload FischOS     M  Exit FischOS\nF5 / F6 / F7 / F9 / F10 / F11 / F12  Calibration     F8  Emergency stop")
+    PageText("Settings", "x174 y742 w1150 h64 cDDE3E9", "P  Start / stop current module     O  Reload FischOS     M  Exit FischOS`nF5 / F6 / F7 / F9 / F10 / F11 / F12  Calibration     F8  Emergency stop")
 }
 
 BuildLogsPage() {
