@@ -555,7 +555,8 @@ EnsureOcrScript() {
     global OCR_PS1
     if FileExist(OCR_PS1)
         return
-    ps := "`n    (
+    ps := "
+    (
 param([int]$X,[int]$Y,[int]$W,[int]$H,[string]$OutputPath)
 $ErrorActionPreference = 'Stop'
 try {
@@ -587,7 +588,8 @@ try {
 } catch {
     Set-Content -LiteralPath $OutputPath -Value ('OCR_ERROR: ' + $_.Exception.Message) -Encoding UTF8
 }
-    )`n"
+    )
+"
     try {
         FileAppend(ps, OCR_PS1, "UTF-8")
     } catch {
