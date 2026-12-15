@@ -131,6 +131,7 @@ PageButton(page, x, y, w, h, label, callback, accent := false) {
 }
 
 BuildOverviewPage() {
+    global UI
     PageText("Overview", "x254 y88 w500 h34 s20 bold cFFFFFF", "Control room")
     PageText("Overview", "x254 y124 w700 h22 cB4C9DB", "A clean control panel for Fisch screen tools, hunt alerts and appraisal workflows.")
     PageText("Overview", "x254 y170 w250 h112 Background142538 cFFFFFF", "")
@@ -157,6 +158,7 @@ BuildOverviewPage() {
 }
 
 BuildFishingPage() {
+    global UI
     PageText("Fishing", "x254 y88 w500 h34 s20 bold cFFFFFF", "Fishing")
     PageText("Fishing", "x254 y124 w760 h22 cB4C9DB", "Launch the original Asphalt Cake V11 macro as a separate AutoHotkey v1 process.")
 
@@ -307,7 +309,7 @@ RegisterHotkeys() {
     Hotkey("F11", (*) => CaptureCoordinate("HuntTopLeft"))
     Hotkey("F12", (*) => CaptureCoordinate("HuntBottomRight"))
     HotIf()
-    Hotkey("F8", (*) => StopAppraise("Emergency stop (F8)"))
+    Hotkey("F8", (*) => StopAllModules())
 }
 
 ToggleCurrentModule() {
@@ -323,9 +325,13 @@ ToggleCurrentModule() {
 ; ----------------------------- APPRAISAL ------------------------------------
 
 StartAppraise() {
-    global SETTINGS, UI, COORDS, IS_APPRAISING, APPRAISE_STATE
+    global SETTINGS, UI, COORDS, IS_APPRAISING, APPRAISE_STATE, APP_NAME, MAIN, HUNT_ACTIVE
     if IS_APPRAISING
         return
+    if HUNT_ACTIVE {
+        MsgBox("Stop Hunt Watch before starting Auto Appraise. Both tools use the same OCR helper.", APP_NAME, "Icon!")
+        return
+    }
 
     SaveAllSettings(false)
     targetName := Trim(UI["FishName"].Value)
@@ -345,7 +351,7 @@ StartAppraise() {
         MsgBox("Calibration is incomplete. Use F5 over the Appraise button.", APP_NAME, "Icon!")
         return
     }
-    if UI["SwapEnabled"].Value && (COORDS["SlotX"] = 0 || COORDS["SlotY"] = 0) {
+    if UI["SwapEnabled"].Value && ReadPositiveInt(UI["CopyCount"].Value, 1) >= ReadPositiveInt(UI["MinCopies"].Value, 6) && (COORDS["SlotX"] = 0 || COORDS["SlotY"] = 0) {
         MsgBox("Duplicate swapping is enabled. Use F7 over the first fish slot, or disable duplicate swapping.", APP_NAME, "Icon!")
         return
     }
@@ -581,6 +587,8 @@ ReadOcrAt(x1, y1, x2, y2) {
     global OCR_PS1, OCR_OUT
     x := Min(x1, x2), y := Min(y1, y2)
     w := Abs(x2 - x1), h := Abs(y2 - y1)
+    if x < 0 || y < 0 || x + w > A_ScreenWidth || y + h > A_ScreenHeight
+        return "OCR_ERROR: region is outside the screen."
     if w < 80 || h < 35
         return "OCR_ERROR: region is too small."
     EnsureOcrScript()
@@ -642,7 +650,7 @@ LoadSettings() {
 }
 
 SaveAllSettings(showMessage := true) {
-    global CFG_FILE, SETTINGS, UI, COORDS, MUTATIONS
+    global CFG_FILE, SETTINGS, UI, COORDS, MUTATIONS, APP_NAME
     if !IsObject(UI) || !UI.Has("LowerGraphics")
         return
     for pair in [
