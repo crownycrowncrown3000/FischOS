@@ -32,8 +32,11 @@ global IS_APPRAISING := false
 global APPRAISE_TIMER := 0
 global APPRAISE_STATE := Map()
 global LOG_LINES := []
+global HUNT_ACTIVE := false
+global HUNT_LAST_MATCH := ""
 global COORDS := Map("AppraiseX", 0, "AppraiseY", 0, "ConfirmX", 0, "ConfirmY", 0
-    , "SlotX", 0, "SlotY", 0, "RoiX1", 0, "RoiY1", 0, "RoiX2", 0, "RoiY2", 0)
+    , "SlotX", 0, "SlotY", 0, "RoiX1", 0, "RoiY1", 0, "RoiX2", 0, "RoiY2", 0
+    , "HuntX1", 0, "HuntY1", 0, "HuntX2", 0, "HuntY2", 0)
 
 BuildMutationList()
 global SETTINGS := LoadSettings()
@@ -66,10 +69,11 @@ BuildGui() {
 
     AddNav("Overview", 18, 116, "◈   Overview")
     AddNav("Fishing", 18, 156, "⌁   Fishing")
-    AddNav("Appraise", 18, 196, "✧   Auto Appraise")
-    AddNav("Duplicates", 18, 236, "▦   Fish Manager")
-    AddNav("Settings", 18, 276, "⚙   Settings")
-    AddNav("Logs", 18, 316, "☷   Activity Log")
+    AddNav("Hunt Watch", 18, 196, "◎   Hunt Watch")
+    AddNav("Appraise", 18, 236, "✧   Auto Appraise")
+    AddNav("Duplicates", 18, 276, "▦   Fish Manager")
+    AddNav("Settings", 18, 316, "⚙   Settings")
+    AddNav("Logs", 18, 356, "☷   Activity Log")
 
     MAIN.AddText("x18 y690 w188 h20 c7895AE", "BETA  •  SCREEN-ONLY")
     MAIN.AddText("x224 y0 w896 h64 Background1A3045", "")
@@ -77,11 +81,12 @@ BuildGui() {
     MAIN.AddText("x250 y22 w460 h20", "FISCH  /  AUTOMATION WORKSPACE")
     MAIN.AddText("x930 y22 w165 h20 Right", "v0.5.0  •  FROSTFALL")
 
-    for pageName in ["Overview", "Fishing", "Appraise", "Duplicates", "Settings", "Logs"]
+    for pageName in ["Overview", "Fishing", "Hunt Watch", "Appraise", "Duplicates", "Settings", "Logs"]
         PAGES[pageName] := []
 
     BuildOverviewPage()
     BuildFishingPage()
+    BuildHuntWatchPage()
     BuildAppraisePage()
     BuildDuplicatesPage()
     BuildSettingsPage()
@@ -156,6 +161,25 @@ BuildFishingPage() {
     UI["LookDown"] := PageCheck("Fishing", "x274 y476 w300 h24 cECF7FF", "Look camera down")
     UI["Blur"] := PageCheck("Fishing", "x274 y510 w300 h24 cECF7FF", "Blur camera")
     PageText("Fishing", "x650 y374 w400 h82 Background142538 cB4C9DB", "Compatibility note\nRoblox windowed mode is recommended. Keep the same UI navigation key in Fisch and in your macro profile. These options are saved but are not applied until the fishing engine is calibrated.")
+}
+
+BuildHuntWatchPage() {
+    global UI
+    PageText("Hunt Watch", "x254 y88 w500 h34 s20 bold cFFFFFF", "Hunt Watch")
+    PageText("Hunt Watch", "x254 y124 w790 h22 cB4C9DB", "Screen-only keyword alerts. FischOS reads the selected screen region and never clicks or interacts with hunt events.")
+    PageText("Hunt Watch", "x254 y170 w832 h132 Background142538", "")
+    PageText("Hunt Watch", "x274 y188 w790 h22 s12 bold cFFFFFF", "WATCH STATUS")
+    UI["HuntStatus"] := PageText("Hunt Watch", "x274 y222 w350 h28 s16 bold c9BE7D7", "NOT WATCHING")
+    PageButton("Hunt Watch", 700, 214, 150, 34, "▶  Start Watch", (*) => StartHuntWatch(), true)
+    PageButton("Hunt Watch", 866, 214, 170, 34, "■  Stop Watch", (*) => StopHuntWatch())
+    PageText("Hunt Watch", "x254 y330 w832 h170 Background142538", "")
+    PageText("Hunt Watch", "x274 y348 w790 h22 s12 bold cFFFFFF", "SCREEN REGION & KEYWORDS")
+    UI["HuntROI"] := PageText("Hunt Watch", "x274 y382 w760 h22 cB4C9DB", "F11/F12 hunt text region: not set")
+    PageText("Hunt Watch", "x274 y418 w300 h18 cB4C9DB", "Alert keywords (comma-separated)")
+    UI["HuntKeywords"] := PageEdit("Hunt Watch", "x274 y440 w520 h28 Background1A3045 cFFFFFF", "hunt, whale, megalodon, shark")
+    PageText("Hunt Watch", "x820 y418 w180 h18 cB4C9DB", "Scan interval (ms)")
+    UI["HuntInterval"] := PageEdit("Hunt Watch", "x820 y440 w100 h28 Background1A3045 cFFFFFF", "3000")
+    PageText("Hunt Watch", "x254 y530 w832 h70 cB4C9DB", "F11 = capture the top-left corner of the visible hunt announcement/chat area. F12 = capture the bottom-right corner. Keep Roblox in the foreground. Alerts are local only; no game inputs are sent.")
 }
 
 BuildAppraisePage() {
@@ -268,6 +292,8 @@ RegisterHotkeys() {
     Hotkey("F7", (*) => CaptureCoordinate("Slot"))
     Hotkey("F9", (*) => CaptureCoordinate("RoiTopLeft"))
     Hotkey("F10", (*) => CaptureCoordinate("RoiBottomRight"))
+    Hotkey("F11", (*) => CaptureCoordinate("HuntTopLeft"))
+    Hotkey("F12", (*) => CaptureCoordinate("HuntBottomRight"))
     HotIf()
     Hotkey("F8", (*) => StopAppraise("Emergency stop (F8)"))
 }
@@ -512,6 +538,14 @@ CaptureCoordinate(which) {
             COORDS["RoiX2"] := x, COORDS["RoiY2"] := y
             UpdateRoiLabel()
             Log("OCR region bottom-right recorded.")
+        case "HuntTopLeft":
+            COORDS["HuntX1"] := x, COORDS["HuntY1"] := y
+            UpdateHuntRoiLabel()
+            Log("Hunt Watch region top-left recorded.")
+        case "HuntBottomRight":
+            COORDS["HuntX2"] := x, COORDS["HuntY2"] := y
+            UpdateHuntRoiLabel()
+            Log("Hunt Watch region bottom-right recorded.")
     }
     SaveAllSettings(false)
 }
@@ -527,9 +561,12 @@ UpdateRoiLabel() {
 ; ----------------------------- OCR ------------------------------------------
 
 ReadOcrRegion() {
-    global COORDS, OCR_PS1, OCR_OUT
-    x1 := COORDS["RoiX1"], y1 := COORDS["RoiY1"]
-    x2 := COORDS["RoiX2"], y2 := COORDS["RoiY2"]
+    global COORDS
+    return ReadOcrAt(COORDS["RoiX1"], COORDS["RoiY1"], COORDS["RoiX2"], COORDS["RoiY2"])
+}
+
+ReadOcrAt(x1, y1, x2, y2) {
+    global OCR_PS1, OCR_OUT
     x := Min(x1, x2), y := Min(y1, y2)
     w := Abs(x2 - x1), h := Abs(y2 - y1)
     if w < 80 || h < 35
@@ -625,6 +662,8 @@ LoadSettings() {
     s["StepY"] := IniRead(CFG_FILE, "Duplicates", "StepY", "62")
     for key, value in COORDS
         COORDS[key] := Integer(IniRead(CFG_FILE, "Calibration", key, "0"))
+    s["HuntKeywords"] := IniRead(CFG_FILE, "HuntWatch", "Keywords", "hunt, whale, megalodon, shark")
+    s["HuntInterval"] := IniRead(CFG_FILE, "HuntWatch", "Interval", "3000")
     s["Targets"] := Map()
     for item in MUTATIONS
         s["Targets"][item[1]] := IniRead(CFG_FILE, "Targets", item[1], "0") = "1"
@@ -643,7 +682,7 @@ SaveAllSettings(showMessage := true) {
         key := pair[1], section := pair[2]
         IniWrite(UI[key].Value ? "1" : "0", CFG_FILE, section, key)
     }
-    for pair in [["FishName", "Appraise"], ["WaitMs", "Appraise"], ["MinCopies", "Duplicates"], ["CopyCount", "Duplicates"], ["SlotCols", "Duplicates"], ["StepX", "Duplicates"], ["StepY", "Duplicates"]]
+    for pair in [["FishName", "Appraise"], ["WaitMs", "Appraise"], ["MinCopies", "Duplicates"], ["CopyCount", "Duplicates"], ["SlotCols", "Duplicates"], ["StepX", "Duplicates"], ["StepY", "Duplicates"], ["HuntKeywords", "HuntWatch"], ["HuntInterval", "HuntWatch"]]
         IniWrite(UI[pair[1]].Value, CFG_FILE, pair[2], pair[1])
     for key, value in COORDS
         IniWrite(value, CFG_FILE, "Calibration", key)
@@ -660,7 +699,7 @@ ApplySettingsToUi() {
     global SETTINGS, UI, COORDS
     for key in ["LowerGraphics", "CameraMode", "Zoom", "LookDown", "Blur", "AppraisePass", "KeepShiny", "KeepSparkling", "UseConfirm", "SwapEnabled"]
         UI[key].Value := SETTINGS[key] ? 1 : 0
-    for key in ["FishName", "WaitMs", "MinCopies", "CopyCount", "SlotCols", "StepX", "StepY"]
+    for key in ["FishName", "WaitMs", "MinCopies", "CopyCount", "SlotCols", "StepX", "StepY", "HuntKeywords", "HuntInterval"]
         UI[key].Value := SETTINGS[key]
     lv := UI["MutationList"]
     Loop lv.GetCount() {
@@ -685,6 +724,74 @@ GetCheckedMutations() {
     while row := lv.GetNext(row, "Checked")
         checked[lv.GetText(row, 1)] := true
     return checked
+}
+
+UpdateHuntRoiLabel() {
+    global COORDS, UI
+    if COORDS["HuntX1"] && COORDS["HuntY1"] && COORDS["HuntX2"] && COORDS["HuntY2"]
+        UI["HuntROI"].Text := "F11/F12 hunt text region: " COORDS["HuntX1"] "," COORDS["HuntY1"] " → " COORDS["HuntX2"] "," COORDS["HuntY2"]
+    else
+        UI["HuntROI"].Text := "F11/F12 hunt text region: not set"
+}
+
+; ----------------------------- HUNT WATCH -----------------------------------
+
+StartHuntWatch() {
+    global HUNT_ACTIVE, HUNT_LAST_MATCH, COORDS, UI
+    if !COORDS["HuntX1"] || !COORDS["HuntY1"] || !COORDS["HuntX2"] || !COORDS["HuntY2"] {
+        MsgBox("Set the Hunt Watch screen region first using F11 and F12 while Roblox is visible.", APP_NAME, "Icon!")
+        return
+    }
+    if Trim(UI["HuntKeywords"].Value) = "" {
+        MsgBox("Enter at least one alert keyword.", APP_NAME, "Icon!")
+        return
+    }
+    HUNT_ACTIVE := true
+    HUNT_LAST_MATCH := ""
+    UI["HuntStatus"].Text := "WATCHING"
+    interval := Clamp(ReadPositiveInt(UI["HuntInterval"].Value, 3000), 1500, 15000)
+    SetTimer(HuntWatchTick, interval)
+    Log("Hunt Watch started. Screen-only alerts are enabled.")
+}
+
+StopHuntWatch() {
+    global HUNT_ACTIVE, UI
+    HUNT_ACTIVE := false
+    SetTimer(HuntWatchTick, 0)
+    if IsObject(UI) && UI.Has("HuntStatus")
+        UI["HuntStatus"].Text := "NOT WATCHING"
+    Log("Hunt Watch stopped.")
+}
+
+HuntWatchTick() {
+    global HUNT_ACTIVE, HUNT_LAST_MATCH, COORDS, UI
+    if !HUNT_ACTIVE
+        return
+    if !WinActive("ahk_exe RobloxPlayerBeta.exe") {
+        UI["HuntStatus"].Text := "WAITING FOR ROBLOX FOCUS"
+        return
+    }
+    text := ReadOcrAt(COORDS["HuntX1"], COORDS["HuntY1"], COORDS["HuntX2"], COORDS["HuntY2"])
+    if text = "" || InStr(text, "OCR_ERROR:") {
+        UI["HuntStatus"].Text := "OCR REGION / LANGUAGE ISSUE"
+        return
+    }
+    haystack := StrLower(text)
+    for keyword in StrSplit(UI["HuntKeywords"].Value, ",") {
+        keyword := Trim(keyword)
+        if keyword != "" && InStr(haystack, StrLower(keyword)) {
+            if HUNT_LAST_MATCH != keyword {
+                HUNT_LAST_MATCH := keyword
+                Log("Hunt Watch detected keyword: " keyword)
+                TrayTip("Visible hunt keyword: " keyword, "FischOS Hunt Watch", 3)
+                SoundBeep(1200, 220)
+            }
+            UI["HuntStatus"].Text := "ALERT: " keyword
+            return
+        }
+    }
+    HUNT_LAST_MATCH := ""
+    UI["HuntStatus"].Text := "WATCHING — NO MATCH"
 }
 
 ; ----------------------------- FISHING GATE ---------------------------------
@@ -769,6 +876,7 @@ StopV11() {
 
 StopAllModules() {
     StopAppraise("Stopped by user")
+    StopHuntWatch()
     StopV11()
 }
 
@@ -906,6 +1014,7 @@ QuitApp() {
     global IS_APPRAISING, SNOW_GUI, V11_PID
     IS_APPRAISING := false
     SetTimer(AppraiseStep, 0)
+    StopHuntWatch()
     SetTimer(SnowfallTick, 0)
     if V11_PID && ProcessExist(V11_PID)
         try ProcessClose(V11_PID)
@@ -919,3 +1028,4 @@ QuitApp() {
 
 ; Apply saved values after the GUI controls exist.
 ApplySettingsToUi()
+UpdateHuntRoiLabel()
