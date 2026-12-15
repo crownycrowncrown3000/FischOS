@@ -30,7 +30,7 @@ FischOS v0.4.0 replaces the previous rainfall look with a winter/snow theme. The
 
 ## Download
 
-Visit the [FischOS website](https://fischos.vercel.app/) or download [FischOS_Starter.zip](https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS_Starter.zip).
+Visit the [FischOS website](https://fischos.vercel.app/) or download [FischOS.ahk](https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS.ahk).
 
 ## Setup
 
