@@ -1,7 +1,13 @@
-FISCHOS CONTROL CENTER — v2.0.1
+FISCHOS CONTROL CENTER — v2.0.2
 Windows desktop companion for Fisch | AutoHotkey v2
 
-FischOS v2.0.0 is a major desktop redesign based on the supplied dark dashboard reference. It keeps the existing local modules and replaces the old Frostfall desktop shell with a near-black interface, a narrow icon rail, live local status panels and compact configuration pages.
+FischOS v2.0.2 is a stability and layout polish release for the dark dashboard, with transparent text labels, unclipped control heights, and the desktop snowfall overlay restored.
+
+WHAT'S NEW IN v2.0.2
+- Fixed opaque black text backgrounds in all menus by making ordinary Text controls transparent over their panels.
+- Prevented clipped checkbox labels and other controls by keeping designed control heights intact.
+- Restored click-through desktop snowfall at startup; it follows the window and pauses when FischOS is not active.
+- Preserved the CheckBox compatibility fix by removing BackgroundTrans from CheckBox controls only.
 
 WHAT'S NEW IN v2.0.1
 - Fixed the CheckBox startup error by removing the unsupported BackgroundTrans option from CheckBox controls.
@@ -13,7 +19,7 @@ WHAT'S NEW IN v2.0.0
 - Fishing is the startup page, with Status, Statistics and Configuration panels.
 - Live local metrics show the V11 process, selected file names, active modules, completed calibration groups and Activity Log entries. These are local app metrics, not Fisch catch counts or success rates.
 - Kept the Activity Log fix: Gui.ListBox has no GetCount() method. Rows are tracked with the 250-entry LOG_LINES buffer. GetCount() is only used by the mutation ListView.
-- Desktop snowfall is no longer automatically shown over the app. The website keeps its custom Fisch cursor and subtle snowfall.
+- Desktop snowfall uses a window-following transparent overlay; the website also keeps its custom Fisch cursor and subtle snowfall.
 
 FEATURES
 - Fishing: launches a user-supplied Asphalt Cake V11 script as a separate AutoHotkey v1 process.
