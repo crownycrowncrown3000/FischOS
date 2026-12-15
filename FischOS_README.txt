@@ -1,4 +1,4 @@
-# FischOS v0.4.0 — Frostfall
+# FischOS v1.0.2 — Frostfall
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
@@ -52,18 +52,25 @@ Visit the [FischOS website](https://fischos.vercel.app/) or download [FischOS_St
 | F6 | Capture confirmation button |
 | F7 | Capture first duplicate slot |
 | F9 / F10 | Capture OCR region corners |
+| F11 / F12 | Capture Hunt Watch region corners |
 
-## Fishing module status
+## Fishing module
 
-The **Start Fishing** button is present, but the actual Asphalt Cake V11 fishing module is not bundled or enabled yet. The official V11 source and permission to adapt/redistribute are required before integrating third-party code. FischOS does not include IRUS or DeltaScriptBlox.
+Start Fishing launches a user-supplied copy of Asphalt Cake's original Fisch Macro V11 using a separate AutoHotkey v1.1 interpreter. The original V11 source is not bundled, modified, or redistributed by FischOS. On the Fishing page, use **Change V11 files** to clear saved paths and choose the files again.
 
-- Official V11 page: https://www.asphaltcake.com/fisch/fisch-macro-v11
+- Original distribution: Asphalt Cake Discord → Old Fisch Macros
+- Creator YouTube: https://www.youtube.com/@AsphaltCake
 - Creator GitHub: https://github.com/AsphaltCake
 
-FischOS is independent and is not affiliated with Asphalt Cake. The current release does not contain Asphalt Cake's V11 code.
+## OCR and safety limitations
 
-## Safety / limitations
+- FischOS_OCR.ps1 must remain beside FischOS.ahk.
+- Appraisal and Hunt Watch share one OCR helper and cannot run at the same time.
+- Appraisal stops on OCR errors, an invalid screen region, or a fish-name mismatch.
+- Windows OCR can still misread text. Mutation matching is text-based and is not a guarantee against accidental rerolls. Supervise every run and test with inexpensive fish.
+- Recalibrate after changing screen resolution, display scaling, or the Roblox window layout.
+- Hunt Watch only reads a selected screen region and produces local alerts; it does not automate hunt interactions.
+- FischOS does not read Roblox memory, inject into Roblox, or invoke game remotes.
+- Normal screen automation may still be restricted by Roblox or Fisch game rules. Use at your own risk.
 
-The snow overlay is decorative and click-through; it follows the FischOS window, pauses when minimized, and is removed when the app exits. The appraisal assistant uses calibrated screen coordinates and OCR; it does not read Roblox memory, inject into the process, or invoke game remotes. OCR may misread text, and screen coordinates need recalibration after changing window position, resolution, or scaling. Duplicate swapping assumes adjacent, same-species fish and relies on manually entered inventory counts/grid spacing.
-
-This is an experimental starter build. Verify the game and Roblox rules before using automation.
+FischOS is an independent community project and is not affiliated with Roblox or Asphalt Cake.
