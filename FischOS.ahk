@@ -14,6 +14,7 @@ SetTitleMatchMode 2
 CoordMode "Mouse", "Screen"
 
 global APP_NAME := "FischOS"
+global APP_VERSION := "v1.0.2"
 global V11_PID := 0
 global V11_MACRO_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "MacroPath", "")
 global AHK_V1_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath", "")
@@ -51,12 +52,11 @@ CreateSnowOverlay()
 ; ----------------------------- GUI ------------------------------------------
 
 BuildGui() {
-    global MAIN, UI, PAGES
-    MAIN := Gui("+Resize +MinSize1000x680", "FischOS | Fisch Macro Companion")
+    global MAIN, UI, PAGES, APP_VERSION
+    MAIN := Gui("", "FischOS | Fisch Macro Companion")
     MAIN.BackColor := "0B1522"
     MAIN.SetFont("s10 cECF7FF", "Segoe UI")
     MAIN.OnEvent("Close", (*) => QuitApp())
-    MAIN.OnEvent("Size", GuiResized)
 
     ; Discord-inspired left rail and header.
     MAIN.AddText("x0 y0 w224 h760 Background142538", "")
@@ -79,7 +79,7 @@ BuildGui() {
     MAIN.AddText("x224 y0 w896 h64 Background1A3045", "")
     MAIN.SetFont("s9 cB4C9DB", "Segoe UI")
     MAIN.AddText("x250 y22 w460 h20", "FISCH  /  AUTOMATION WORKSPACE")
-    MAIN.AddText("x930 y22 w165 h20 Right", "v1.0.1  •  FROSTFALL")
+    MAIN.AddText("x930 y22 w165 h20 Right", APP_VERSION "  •  FROSTFALL")
 
     for pageName in ["Overview", "Fishing", "Hunt Watch", "Appraise", "Duplicates", "Settings", "Logs"]
         PAGES[pageName] := []
@@ -167,6 +167,7 @@ BuildFishingPage() {
     PageText("Fishing", "x274 y224 w790 h60 cD9E9F5", "FischOS does not rewrite V11. Select the official V11 script and an AutoHotkey v1 interpreter. Its original P / O / M controls remain in control while it runs.")
     PageButton("Fishing", 274, 278, 190, 32, "▶  Start V11 Fishing", (*) => StartFishingGate(), true)
     PageButton("Fishing", 478, 278, 150, 32, "■  Stop V11", (*) => StopV11())
+    PageButton("Fishing", 642, 278, 160, 32, "Change V11 files", (*) => ResetV11Paths())
 
     PageText("Fishing", "x254 y336 w400 h24 s13 bold cFFFFFF", "Saved preferences (not applied)")
     UI["LowerGraphics"] := PageCheck("Fishing", "x274 y374 w300 h24 cECF7FF", "Preference: lower graphics")
@@ -289,11 +290,6 @@ ShowPage(name) {
     CURRENT_PAGE := name
 }
 
-GuiResized(guiObj, minMax, width, height) {
-    ; Fixed content canvas prevents controls from drifting over each other.
-    ; Window can be resized; the main layout stays aligned to the left.
-}
-
 ; ----------------------------- HOTKEYS --------------------------------------
 
 RegisterHotkeys() {
@@ -313,11 +309,15 @@ RegisterHotkeys() {
 }
 
 ToggleCurrentModule() {
-    global IS_APPRAISING, CURRENT_PAGE
+    global IS_APPRAISING, HUNT_ACTIVE, CURRENT_PAGE
     if IS_APPRAISING
         StopAppraise("Stopped with P")
+    else if HUNT_ACTIVE
+        StopHuntWatch()
     else if CURRENT_PAGE = "Appraise"
         StartAppraise()
+    else if CURRENT_PAGE = "Hunt Watch"
+        StartHuntWatch()
     else
         StartFishingGate()
 }
@@ -361,6 +361,18 @@ StartAppraise() {
     }
     if COORDS["RoiX1"] = 0 || COORDS["RoiY1"] = 0 || COORDS["RoiX2"] = 0 || COORDS["RoiY2"] = 0 {
         MsgBox("OCR region is not set. Use F9 over the top-left of the fish details text and F10 over the bottom-right.", APP_NAME, "Icon!")
+        return
+    }
+    if !IsScreenRegion(COORDS["RoiX1"], COORDS["RoiY1"], COORDS["RoiX2"], COORDS["RoiY2"]) {
+        MsgBox("The saved OCR region is outside the current screen or too small. Recalibrate with F9 and F10.", APP_NAME, "Icon!")
+        return
+    }
+    if !IsScreenPoint(COORDS["AppraiseX"], COORDS["AppraiseY"]) {
+        MsgBox("The saved Appraise button position is outside the current screen. Recalibrate with F5.", APP_NAME, "Icon!")
+        return
+    }
+    if UI["UseConfirm"].Value && !IsScreenPoint(COORDS["ConfirmX"], COORDS["ConfirmY"]) {
+        MsgBox("The saved confirmation position is outside the current screen. Recalibrate with F6.", APP_NAME, "Icon!")
         return
     }
     if !WinExist("ahk_exe RobloxPlayerBeta.exe") {
@@ -482,6 +494,10 @@ TrySwapDuplicate(previousText := "") {
     row := Floor(nextIndex / cols)
     x := COORDS["SlotX"] + col * APPRAISE_STATE["StepX"]
     y := COORDS["SlotY"] + row * APPRAISE_STATE["StepY"]
+    if !IsScreenPoint(x, y) {
+        Log("Duplicate swap aborted: calculated inventory slot is outside the current screen.")
+        return false
+    }
 
     Send("{Esc}")
     Sleep(350)
@@ -591,9 +607,8 @@ ReadOcrAt(x1, y1, x2, y2) {
         return "OCR_ERROR: region is outside the screen."
     if w < 80 || h < 35
         return "OCR_ERROR: region is too small."
-    EnsureOcrScript()
-    if !FileExist(OCR_PS1)
-        return "OCR_ERROR: could not create OCR helper."
+    if !EnsureOcrScript()
+        return "OCR_ERROR: FischOS_OCR.ps1 is missing. Keep it beside FischOS.ahk."
 
     try {
         if FileExist(OCR_OUT)
@@ -601,12 +616,15 @@ ReadOcrAt(x1, y1, x2, y2) {
         ps := A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"
         if !FileExist(ps)
             ps := "powershell.exe"
-        cmd := QuoteArg(ps) " -NoLogo -NoProfile -ExecutionPolicy Bypass -File " QuoteArg(OCR_PS1)
+        cmd := QuoteArg(ps) " -NoLogo -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File " QuoteArg(OCR_PS1)
             . " -X " x " -Y " y " -W " w " -H " h " -OutputPath " QuoteArg(OCR_OUT)
-        RunWait(cmd, , "Hide")
+        exitCode := RunWait(cmd, , "Hide")
         if !FileExist(OCR_OUT)
-            return "OCR_ERROR: Windows OCR helper did not return a result."
-        return Trim(FileRead(OCR_OUT, "UTF-8"))
+            return "OCR_ERROR: Windows OCR helper did not return a result (exit code " exitCode ")."
+        result := Trim(FileRead(OCR_OUT, "UTF-8"))
+        if exitCode != 0 && !InStr(result, "OCR_ERROR:")
+            return "OCR_ERROR: Windows OCR helper exited with code " exitCode "."
+        return result
     } catch as err {
         return "OCR_ERROR: " err.Message
     }
@@ -614,8 +632,18 @@ ReadOcrAt(x1, y1, x2, y2) {
 
 EnsureOcrScript() {
     global OCR_PS1
-    ; OCR helper is shipped as a separate file beside FischOS.ahk.
     return FileExist(OCR_PS1)
+}
+
+IsScreenPoint(x, y) {
+    return x >= 0 && y >= 0 && x < A_ScreenWidth && y < A_ScreenHeight
+}
+
+IsScreenRegion(x1, y1, x2, y2, minWidth := 80, minHeight := 35) {
+    x := Min(x1, x2), y := Min(y1, y2)
+    w := Abs(x2 - x1), h := Abs(y2 - y1)
+    return x >= 0 && y >= 0 && x + w <= A_ScreenWidth && y + h <= A_ScreenHeight
+        && w >= minWidth && h >= minHeight
 }
 QuoteArg(value) {
     return '"' StrReplace(value, '"', '""') '"'
@@ -735,6 +763,10 @@ StartHuntWatch() {
         MsgBox("Set the Hunt Watch screen region first using F11 and F12 while Roblox is visible.", APP_NAME, "Icon!")
         return
     }
+    if !IsScreenRegion(COORDS["HuntX1"], COORDS["HuntY1"], COORDS["HuntX2"], COORDS["HuntY2"]) {
+        MsgBox("The saved Hunt Watch region is outside the current screen or too small. Recalibrate with F11 and F12.", APP_NAME, "Icon!")
+        return
+    }
     if Trim(UI["HuntKeywords"].Value) = "" {
         MsgBox("Enter at least one alert keyword.", APP_NAME, "Icon!")
         return
@@ -816,7 +848,9 @@ StartFishingGate() {
         return
     }
     if VerCompare(version, "2.0") >= 0 {
-        MsgBox("The selected interpreter is AutoHotkey " version ". V11 requires AutoHotkey v1. Select the v1 executable.", APP_NAME, "Icon!")
+        AHK_V1_PATH := ""
+        IniWrite("", A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath")
+        MsgBox("The selected interpreter is AutoHotkey " version ". V11 requires AutoHotkey v1. The saved selection was cleared; choose the v1 executable next time.", APP_NAME, "Icon!")
         return
     }
     if !WinExist("ahk_exe RobloxPlayerBeta.exe") {
@@ -834,6 +868,16 @@ StartFishingGate() {
         V11_PID := 0
         MsgBox("Could not launch V11: " err.Message, APP_NAME, "Icon!")
     }
+}
+
+ResetV11Paths() {
+    global V11_MACRO_PATH, AHK_V1_PATH, CFG_FILE
+    V11_MACRO_PATH := ""
+    AHK_V1_PATH := ""
+    IniWrite("", CFG_FILE, "V11", "MacroPath")
+    IniWrite("", CFG_FILE, "V11", "InterpreterPath")
+    Log("Saved V11 file selections cleared. Start Fishing will ask for both files again.")
+    MsgBox("The saved V11 paths were cleared. Click Start Fishing to choose the macro and AutoHotkey v1 interpreter again.", "FischOS", "Iconi")
 }
 
 IsRobloxActive(*) => WinActive("ahk_exe RobloxPlayerBeta.exe")
