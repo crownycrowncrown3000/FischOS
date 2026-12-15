@@ -13,7 +13,8 @@ FischOS keeps its Frostfall snowfall UI and adds a launcher for the user's local
 - First launch prompts for the V11 script and AutoHotkey v1 executable, then saves both paths in FischOS.ini.
 - The V11 source is not modified or bundled. Its original P (start/stop), O (reload), and M (exit) hotkeys remain with V11.
 - FischOS disables its conflicting P/O/M shortcuts while V11 runs and restores them when V11 exits.
-- Adds Stop V11 and Stop All controls.
+- Adds Stop V11 and Stop All controls. F8 is an emergency stop for all FischOS modules and the launched V11 process.
+- Fishing startup preference toggles are stored locally for reference only; this build does not apply them to Roblox or modify V11.
 - Keeps the Frostfall snow overlay, appraisal tools, OCR calibration and duplicate manager.
 
 ## Requirements
@@ -28,10 +29,10 @@ FischOS keeps its Frostfall snowfall UI and adds a launcher for the user's local
 
 1. Extract the ZIP with both `FischOS.ahk` and `FischOS_OCR.ps1` in the same folder.
 2. Install AutoHotkey v2 and run FischOS.ahk.
-2. Obtain Fisch Macro V11.ahk from Asphalt Cake's official Discord, in Old Fisch Macros.
-3. Install AutoHotkey v1.1 separately.
-4. Open Fisch, click Start Fishing, and select the official V11 script and the AutoHotkey v1 executable when prompted.
-5. Use V11's original P, O, and M controls. Use Stop V11 in FischOS to stop its process.
+3. Obtain Fisch Macro V11.ahk from Asphalt Cake's official Discord, in Old Fisch Macros.
+4. Install AutoHotkey v1.1 separately.
+5. Open Fisch, click Start Fishing, and select the official V11 script and the AutoHotkey v1 executable when prompted.
+6. Use V11's original P, O, and M controls. Use Stop V11 in FischOS to stop its process.
 
 ## Credits
 
