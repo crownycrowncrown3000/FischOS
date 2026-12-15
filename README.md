@@ -1,43 +1,44 @@
-# FischOS v0.2.0
+# FischOS v0.3.0 — Midnight Rain
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
-FischOS has a Discord-inspired dark interface with Overview, Fishing, Auto Appraise, Fish Manager, Settings, and Activity Log tabs.
+FischOS v0.3.0 adds the Midnight Rain visual theme: a deep slate-blue palette, animated translucent rainfall across the desktop window, and a Fisch-shaped custom cursor plus cinematic rainfall on the download website.
 
-## What's new in v0.2.0
+## What's new in v0.3.0
 
-- Added a prominent **Start Fishing** entry point above **Start Appraise** on the Overview screen.
-- Updated the Overview build notes and version label.
-- Added the FischOS download website and a refreshed starter package.
-- Fishing automation remains gated until the official Asphalt Cake V11 AHK source is supplied and permission to adapt/redistribute is confirmed.
+- Midnight Rain color theme across all native AutoHotkey tabs and panels.
+- A lightweight, click-through rain overlay that follows the FischOS window, pauses while minimized, and is destroyed cleanly on exit.
+- Fisch-logo custom cursor on the website for desktop pointers.
+- High-density animated rain canvas on the website with a reduced-motion fallback and capped device-pixel ratio.
+- Existing Start Fishing button remains above Start Appraise.
 
 ## Current features
 
-- Auto Appraise UI with 41 mutation choices and separate Keep Shiny / Keep Sparkling switches.
+- Overview, Fishing, Auto Appraise, Fish Manager, Settings, and Activity Log tabs.
+- Auto Appraise configuration with 41 mutation choices, Keep Shiny, and Keep Sparkling.
 - User-calibrated screen controls and Windows OCR region capture.
-- Fish Manager for manually configured duplicate slots.
-- Settings persistence in `FischOS.ini`.
-- Activity log and emergency stop.
+- Manually configured duplicate-slot handling.
+- Local settings persistence in `FischOS.ini`.
+- Emergency stop and activity log.
 
 ## Requirements
 
 - Windows 10/11
 - AutoHotkey v2 (not v1)
 - Roblox Player desktop app (`RobloxPlayerBeta.exe`)
-- Windows PowerShell 5.1 and an installed Windows OCR language pack
+- Windows PowerShell 5.1 and an installed Windows OCR language pack for appraisal OCR
 
 ## Download
 
-Download the current package from the [FischOS website](https://fischos.vercel.app/) or directly from [FischOS_Starter.zip](https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS_Starter.zip).
+Visit the [FischOS website](https://fischos.vercel.app/) or download [FischOS_Starter.zip](https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS_Starter.zip).
 
 ## Setup
 
 1. Install AutoHotkey v2.
-2. Download `FischOS.ahk` or the ZIP package from the FischOS website/GitHub.
-3. Run `FischOS.ahk` with AutoHotkey v2.
-4. For appraisal, open Fisch and show a fish details panel. In Settings, hover over the Appraise button and press F5. If applicable, capture confirmation with F6. Capture the OCR region with F9 (top-left) and F10 (bottom-right).
-5. In Auto Appraise, enter the exact fish name, choose mutation targets, and select Keep Shiny / Keep Sparkling preferences. Test with inexpensive fish first.
-6. For duplicate handling, configure the count and inventory grid, then capture the first slot with F7.
+2. Extract the ZIP and run `FischOS.ahk`.
+3. For appraisal, open Fisch and show a fish details panel. In Settings, hover over the Appraise button and press F5. If applicable, capture confirmation with F6. Capture the OCR region with F9 (top-left) and F10 (bottom-right).
+4. In Auto Appraise, enter the exact fish name, choose mutation targets, and set Keep Shiny / Keep Sparkling preferences. Test with inexpensive fish first.
+5. For duplicate handling, configure the count and inventory grid, then capture the first slot with F7.
 
 ## Hotkeys
 
@@ -54,15 +55,15 @@ Download the current package from the [FischOS website](https://fischos.vercel.a
 
 ## Fishing module status
 
-The **Start Fishing** button is present in the UI, but the actual V11 fishing engine is not bundled or enabled in this release. The official Asphalt Cake V11 page distributes the macro through the creator's own channels and does not provide a clear reuse license. FischOS will not include or modify a third-party macro until the official source and permission are available.
+The **Start Fishing** button is present, but the actual Asphalt Cake V11 fishing module is not bundled or enabled yet. The official V11 source and permission to adapt/redistribute are required before integrating third-party code. FischOS does not include IRUS or DeltaScriptBlox.
 
 - Official V11 page: https://www.asphaltcake.com/fisch/fisch-macro-v11
 - Creator GitHub: https://github.com/AsphaltCake
 
-FischOS is an independent project and is not affiliated with Asphalt Cake. Credit and links are provided for attribution/discovery; this release does not contain Asphalt Cake's V11 code.
+FischOS is independent and is not affiliated with Asphalt Cake. The current release does not contain Asphalt Cake's V11 code.
 
 ## Safety / limitations
 
-The appraisal assistant uses calibrated screen coordinates and OCR; it does not read Roblox memory, inject into the process, or invoke game remotes. OCR can misread text, and screen coordinates need recalibration after changing window position, resolution, or scaling. Duplicate swapping assumes adjacent, same-species fish and relies on manually entered inventory counts/grid spacing.
+The rain overlay is decorative and click-through; it follows the FischOS window, pauses when minimized, and is removed when the app exits. The appraisal assistant uses calibrated screen coordinates and OCR; it does not read Roblox memory, inject into the process, or invoke game remotes. OCR may misread text, and screen coordinates need recalibration after changing window position, resolution, or scaling. Duplicate swapping assumes adjacent, same-species fish and relies on manually entered inventory counts/grid spacing.
 
 This is an experimental starter build. Verify the game and Roblox rules before using automation.
