@@ -810,10 +810,13 @@ GetCheckedMutations() {
 
 UpdateHuntRoiLabel() {
     global COORDS, UI
-    if COORDS["HuntX1"] && COORDS["HuntY1"] && COORDS["HuntX2"] && COORDS["HuntY2"]
-        UI["HuntROI"].Text := "F11/F12 hunt text region: " COORDS["HuntX1"] "," COORDS["HuntY1"] " → " COORDS["HuntX2"] "," COORDS["HuntY2"]
-    else
-        UI["HuntROI"].Text := "F11/F12 hunt text region: not set"
+    label := (COORDS["HuntX1"] && COORDS["HuntY1"] && COORDS["HuntX2"] && COORDS["HuntY2"])
+        ? "F11/F12  Hunt Watch region: " COORDS["HuntX1"] "," COORDS["HuntY1"] " → " COORDS["HuntX2"] "," COORDS["HuntY2"]
+        : "F11/F12  Hunt Watch region: not set"
+    if UI.Has("HuntROI")
+        UI["HuntROI"].Text := label
+    if UI.Has("CoordHunt")
+        UI["CoordHunt"].Text := label
 }
 
 ; ----------------------------- HUNT WATCH -----------------------------------
@@ -1073,6 +1076,45 @@ SnowfallTick() {
 
 ; ----------------------------- LOGGING / HELPERS ----------------------------
 
+PathLeaf(path) {
+    if !path
+        return "Not selected"
+    return RegExReplace(path, "^.*[\\/]", "")
+}
+
+UpdateDashboard() {
+    global UI, V11_PID, V11_MACRO_PATH, AHK_V1_PATH, IS_APPRAISING, HUNT_ACTIVE, COORDS, LOG_LINES
+    if !IsObject(UI) || !UI.Has("FishingEngine")
+        return
+
+    v11Running := V11_PID && ProcessExist(V11_PID)
+    active := (v11Running ? 1 : 0) + (IS_APPRAISING ? 1 : 0) + (HUNT_ACTIVE ? 1 : 0)
+    calibration := 0
+    if COORDS["AppraiseX"] && COORDS["AppraiseY"]
+        calibration += 1
+    if COORDS["ConfirmX"] && COORDS["ConfirmY"]
+        calibration += 1
+    if COORDS["SlotX"] && COORDS["SlotY"]
+        calibration += 1
+    if COORDS["RoiX1"] && COORDS["RoiY1"] && COORDS["RoiX2"] && COORDS["RoiY2"]
+        calibration += 1
+    if COORDS["HuntX1"] && COORDS["HuntY1"] && COORDS["HuntX2"] && COORDS["HuntY2"]
+        calibration += 1
+
+    engineState := v11Running ? "RUNNING" : "IDLE"
+    UI["FishingEngine"].Text := engineState
+    UI["MacroValue"].Text := PathLeaf(V11_MACRO_PATH)
+    UI["InterpreterValue"].Text := PathLeaf(AHK_V1_PATH)
+    UI["InputValue"].Text := v11Running ? "P / O / M RESERVED FOR V11" : (IS_APPRAISING ? "APPRAISE INPUT ACTIVE" : "FISCHOS HOTKEYS READY")
+    UI["ActiveValue"].Text := active " / 3"
+    UI["CalibrationValue"].Text := calibration " / 5"
+    UI["EventValue"].Text := LOG_LINES.Length
+    UI["LastEvent"].Text := LOG_LINES.Length ? SubStr(LOG_LINES[LOG_LINES.Length], 1, 62) : "No events yet"
+    UI["Status"].Text := IS_APPRAISING ? "APPRAISING" : (HUNT_ACTIVE ? "HUNT WATCH ACTIVE" : (v11Running ? "V11 RUNNING" : "IDLE"))
+    UI["OverviewHunt"].Text := HUNT_ACTIVE ? "HUNT WATCH  /  ACTIVE" : "HUNT WATCH  /  IDLE"
+    UI["OverviewV11"].Text := v11Running ? "V11  /  RUNNING" : "V11  /  IDLE"
+}
+
 BuildMutationList() {
     global MUTATIONS
     MUTATIONS := [
@@ -1095,7 +1137,7 @@ Log(message) {
     stamp := FormatTime(, "HH:mm:ss")
     entry := "[" stamp "] " message
 
-    ; The ListBox has no GetCount() method. Keep its row count in LOG_LINES.
+    ; Gui.ListBox has no GetCount(). LOG_LINES is the authoritative row count.
     if LOG_LINES.Length >= 250 {
         LOG_LINES.RemoveAt(1)
         if UI.Has("LogList")
@@ -1104,6 +1146,7 @@ Log(message) {
     LOG_LINES.Push(entry)
     if UI.Has("LogList")
         UI["LogList"].Add([entry])
+    UpdateDashboard()
 }
 
 ClearLog() {
