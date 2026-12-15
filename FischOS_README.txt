@@ -1,4 +1,4 @@
-# FischOS Frostfall — v1.0.2
+# FischOS Frostfall — v1.0.3
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
@@ -72,7 +72,9 @@ FischOS is independent and is not affiliated with Asphalt Cake or Roblox. No IRU
 - Hunt Watch only reads the selected screen region and sends local alerts; it does not automate hunt interactions.
 - FischOS does not read Roblox memory, inject into Roblox, or invoke game remotes. Normal screen automation may still be restricted by Roblox or Fisch rules.
 
-## v1.0.2 fixes
+## v1.0.3 fixes
+
+- Fixed a startup crash caused by the Activity Log ListBox receiving an empty string instead of an array.
 
 - P now toggles Hunt Watch on its page and stops an active Hunt Watch instead of unexpectedly opening the fishing launcher.
 - Fixed-size desktop layout avoids controls being clipped or misaligned when resizing the window.
