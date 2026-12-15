@@ -140,7 +140,7 @@ BuildOverviewPage() {
     UI["AppraiseStatus"] := PageText("Overview", "x540 y215 w210 h34 s16 bold c9BE7D7", "READY TO CALIBRATE")
     PageText("Overview", "x786 y170 w300 h112 Background142538 cFFFFFF", "")
     PageText("Overview", "x806 y186 w250 h20 cB4C9DB", "FISHING ENGINE")
-    PageText("Overview", "x806 y215 w250 h34 s16 bold c8ECBF0", "PROFILE REQUIRED")
+    PageText("Overview", "x806 y215 w250 h34 s16 bold c8ECBF0", "V11 SETUP REQUIRED")
 
     PageButton("Overview", 254, 298, 832, 38, "❄  Start Fishing", (*) => StartFishingGate(), true)
     PageButton("Overview", 254, 350, 150, 42, "✧  Start Appraise", (*) => StartAppraise(), true)
@@ -670,7 +670,7 @@ LoadSettings() {
     s["KeepShiny"] := IniRead(CFG_FILE, "Appraise", "KeepShiny", "0") = "1"
     s["KeepSparkling"] := IniRead(CFG_FILE, "Appraise", "KeepSparkling", "0") = "1"
     s["UseConfirm"] := IniRead(CFG_FILE, "Appraise", "UseConfirm", "0") = "1"
-    s["SwapEnabled"] := IniRead(CFG_FILE, "Duplicates", "SwapEnabled", "1") = "1"
+    s["SwapEnabled"] := IniRead(CFG_FILE, "Duplicates", "SwapEnabled", "0") = "1"
     s["FishName"] := IniRead(CFG_FILE, "Appraise", "FishName", "")
     s["WaitMs"] := IniRead(CFG_FILE, "Appraise", "WaitMs", "2200")
     s["MinCopies"] := IniRead(CFG_FILE, "Duplicates", "MinCopies", "6")
