@@ -737,7 +737,11 @@ UpdateHuntRoiLabel() {
 ; ----------------------------- HUNT WATCH -----------------------------------
 
 StartHuntWatch() {
-    global HUNT_ACTIVE, HUNT_LAST_MATCH, COORDS, UI, APP_NAME
+    global HUNT_ACTIVE, HUNT_LAST_MATCH, COORDS, UI, APP_NAME, IS_APPRAISING
+    if IS_APPRAISING {
+        MsgBox("Stop Auto Appraise before starting Hunt Watch. Both tools use the same local OCR helper.", APP_NAME, "Icon!")
+        return
+    }
     if !COORDS["HuntX1"] || !COORDS["HuntY1"] || !COORDS["HuntX2"] || !COORDS["HuntY2"] {
         MsgBox("Set the Hunt Watch screen region first using F11 and F12 while Roblox is visible.", APP_NAME, "Icon!")
         return
