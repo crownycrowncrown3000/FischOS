@@ -1,8 +1,15 @@
-# FischOS Control Center — v2.0.1
+# FischOS Control Center — v2.0.2
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
-FischOS v2.0.0 is a major desktop redesign based on the supplied dark dashboard reference. It keeps the existing local modules while replacing the old Frostfall desktop shell with a clean, near-black interface, a narrow icon rail, live local status panels, and compact configuration pages.
+FischOS v2.0.2 is a stability and layout polish release for the dark dashboard. Every page now uses transparent text labels over its parent panels, full-height controls to prevent clipping, and the restored click-through desktop snowfall overlay.
+
+## What's new in v2.0.2
+
+- Fixed opaque black text-control backgrounds across all seven menus by applying `BackgroundTrans` to Text controls that do not request a solid background. Panels, buttons, and separators retain their explicit colors.
+- Fixed cramped and clipped labels/checkboxes by keeping control heights at their designed size while retaining the wide-sidebar coordinate layout.
+- Restored the desktop snowfall overlay at startup. It follows the FischOS window, adapts to its current dimensions, pauses when FischOS is not active, and remains click-through.
+- Kept the CheckBox compatibility fix: the page builder strips unsupported `BackgroundTrans` from CheckBox controls before they are created.
 
 ## What's new in v2.0.1
 
@@ -18,7 +25,7 @@ FischOS v2.0.0 is a major desktop redesign based on the supplied dark dashboard 
 - Added live local dashboard values for the V11 process, selected macro/interpreter files, active FischOS modules, completed calibration groups, and Activity Log entries. These are local app metrics—not catch counts, success rates, or telemetry from Fisch.
 - Reworked Hunt Watch, Auto Appraise, Fish Manager, Settings, and Activity Log layouts while retaining their existing features and safeguards.
 - Kept the Activity Log fix: `Gui.ListBox` has no `GetCount()` method. The app tracks its ListBox rows with the 250-entry `LOG_LINES` buffer, and trims rows using that tracked count. `GetCount()` is retained only for the mutation `ListView`, where AutoHotkey supports it.
-- Desktop snowfall no longer starts over the interface by default, keeping the reference-inspired dashboard clean. The website retains its custom Fisch cursor and subtle snowfall effect.
+- Desktop snowfall runs as a click-through overlay that follows the window and pauses when FischOS is not active. The website retains its custom Fisch cursor and subtle snowfall effect.
 
 ## Features
 
