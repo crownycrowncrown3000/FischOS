@@ -255,6 +255,8 @@ BuildAppraisePage() {
     UI["MutationList"] := PageAdd("Appraise", "ListView", "x174 y360 w554 h410 Checked -Multi Background1A1D23 cF1F3F5", ["Keep mutation", "Base chance"])
     UI["MutationList"].ModifyCol(1, 360)
     UI["MutationList"].ModifyCol(2, 145)
+    for item in MUTATIONS
+        UI["MutationList"].Add("", item[1], item[2])
 
     PageText("Appraise", "x802 y246 w560 h22 s10 bold cA2A8B1", "APPRAISAL SETTINGS")
     PageText("Appraise", "x802 y292 w520 h18 cA2A8B1", "Fish name (exactly as shown)")
