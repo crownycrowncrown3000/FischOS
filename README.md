@@ -26,7 +26,8 @@ FischOS keeps its Frostfall snowfall UI and adds a launcher for the user's local
 
 ## Setup
 
-1. Install AutoHotkey v2 and run FischOS.ahk.
+1. Extract the ZIP with both `FischOS.ahk` and `FischOS_OCR.ps1` in the same folder.
+2. Install AutoHotkey v2 and run FischOS.ahk.
 2. Obtain Fisch Macro V11.ahk from Asphalt Cake's official Discord, in Old Fisch Macros.
 3. Install AutoHotkey v1.1 separately.
 4. Open Fisch, click Start Fishing, and select the official V11 script and the AutoHotkey v1 executable when prompted.
