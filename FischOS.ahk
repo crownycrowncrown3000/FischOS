@@ -68,7 +68,7 @@ BuildGui() {
     MAIN.AddText("x224 y0 w896 h64 Background313338", "")
     MAIN.SetFont("s9 cAEB3BA", "Segoe UI")
     MAIN.AddText("x250 y22 w460 h20", "FISCH  /  AUTOMATION WORKSPACE")
-    MAIN.AddText("x930 y22 w165 h20 Right", "v0.1.0  •  AHK v2")
+    MAIN.AddText("x930 y22 w165 h20 Right", "v0.2.0  •  AHK v2")
 
     for pageName in ["Overview", "Fishing", "Appraise", "Duplicates", "Settings", "Logs"]
         PAGES[pageName] := []
@@ -128,7 +128,7 @@ BuildOverviewPage() {
 
     PageText("Overview", "x254 y414 w832 h112 Background2B2D31", "")
     PageText("Overview", "x274 y430 w790 h24 s12 bold cFFFFFF", "CURRENT BUILD NOTES")
-    PageText("Overview", "x274 y462 w790 h54 cC8CBD0", "Auto Appraise uses calibrated screen coordinates and Windows OCR. Fishing/reel tracking is not enabled yet; it needs a tested screen profile for your Roblox resolution and current game UI. The app will not spam keys or click blindly.")
+    PageText("Overview", "x274 y462 w790 h54 cC8CBD0", "Auto Appraise uses calibrated screen coordinates and Windows OCR. Fishing/reel tracking is awaiting the official Asphalt Cake V11 AHK source and permission to adapt it. The app will not spam keys or click blindly.")
 
     PageText("Overview", "x254 y548 w832 h24 s12 bold cFFFFFF", "QUICK CONTROLS")
     PageText("Overview", "x254 y580 w832 h56 cAEB3BA", "P  Start / stop current macro     O  Reload app     M  Exit     F8  Emergency stop\nF5  Appraise button     F6  Confirm button     F7  First duplicate slot     F9/F10  OCR region corners")
