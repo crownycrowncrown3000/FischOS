@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#091522">
-  <meta name="description" content="Download FischOS Midnight Rain, a rain-themed Fisch macro companion for Windows.">
-  <title>FischOS — Midnight Rain</title>
+  <meta name="description" content="Download FischOS Midnight Snow, a snow-themed Fisch macro companion for Windows.">
+  <title>FischOS — Midnight Snow</title>
   <style>
     :root{color-scheme:dark;--bg:#10111a;--panel:#191b28;--panel2:#202235;--line:#30334b;--text:#f4f5ff;--muted:#a6abc5;--purple:#6558f5;--violet:#8b7cff;--green:#4adea0;--amber:#ffb454}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#28245a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -17,7 +17,7 @@
     @media(max-width:820px){.hero{grid-template-columns:1fr;padding:56px 0}.preview{transform:none}.download{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.creditinner{align-items:flex-start;flex-direction:column}}
     @media(max-width:540px){.navlinks{gap:12px;font-size:12px}.navlinks a:nth-child(2){display:none}.cards{grid-template-columns:1fr}.preview{padding:12px}.prevbody{grid-template-columns:85px 1fr}.stats{grid-template-columns:1fr}.stat{padding:7px}.hero h1{font-size:48px}.wrap{width:min(100% - 28px,1120px)}}
 
-    /* MIDNIGHT RAIN: cinematic slate-blue glass, fine rain and Fisch-shaped pointer */
+    /* MIDNIGHT RAIN: cinematic slate-blue glass, fine snow and Fisch-shaped pointer */
     :root{color-scheme:dark;--bg:#081421;--panel:#112234;--panel2:#192d40;--line:#2c4960;--text:#edf7ff;--muted:#9bb4c7;--purple:#4fa5cf;--violet:#8b9dff;--green:#4adea0;--amber:#ffc071}
     body{background:radial-gradient(ellipse at 78% -12%,#244e68 0,transparent 34%),radial-gradient(ellipse at 6% 54%,#18334b 0,transparent 32%),linear-gradient(145deg,#07111e,#0b1a2a 55%,#0b1523);}
     header,main,body>section,footer{position:relative;z-index:1}
@@ -42,8 +42,8 @@
     .dot{background:#ffbd72;box-shadow:0 0 12px #ffbd7288}
     .credit{background:#0b1a2aab;border-color:#9bd9f01b;backdrop-filter:blur(12px)}
     .textlink{color:#a8dcf3}
-    #rain-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.58;mix-blend-mode:screen}
-    .rain-haze{position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 12%,#7ac6ed0d 0,transparent 34%),radial-gradient(ellipse at 82% 70%,#628eff0c 0,transparent 38%);filter:blur(26px)}
+    #snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.58;mix-blend-mode:screen}
+    .snow-glow{position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 12%,#7ac6ed0d 0,transparent 34%),radial-gradient(ellipse at 82% 70%,#628eff0c 0,transparent 38%);filter:blur(26px)}
     #fish-cursor{position:fixed;left:0;top:0;width:48px;height:42px;z-index:99;pointer-events:none;opacity:0;transform:translate3d(-80px,-80px,0) rotate(-13deg);filter:drop-shadow(0 0 8px #74c7ee99);transition:opacity .18s ease,filter .18s ease}
     #fish-cursor svg{width:100%;height:100%;overflow:visible}
     #fish-cursor .fish-body{fill:url(#fish-gradient);stroke:#d2f1ff;stroke-width:1.4}
@@ -55,13 +55,13 @@
     body.fish-pointer a,body.fish-pointer button,body.fish-pointer [role=button]{cursor:none}
     @media(pointer:fine){#fish-cursor{opacity:1}}
     @media(pointer:coarse){#fish-cursor{display:none}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.btn{transition:none}#rain-canvas{opacity:.20}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.btn{transition:none}#snow-canvas{opacity:.20}}
 
   </style>
 </head>
 <body>
-<canvas id="rain-canvas" aria-hidden="true"></canvas>
-<div class="rain-haze" aria-hidden="true"></div>
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+<div class="snow-glow" aria-hidden="true"></div>
 <div id="fish-cursor" aria-hidden="true">
   <svg viewBox="0 0 72 56" role="presentation">
     <defs><linearGradient id="fish-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9edff"/><stop offset=".48" stop-color="#55b7e2"/><stop offset="1" stop-color="#387aa8"/></linearGradient></defs>
@@ -74,28 +74,28 @@
 <header class="wrap nav"><a class="brand" href="#top"><span class="logo">F</span><span>FISCHOS</span></a><nav class="navlinks"><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/crownycrowncrown3000/FischOS">GitHub ↗</a></nav></header>
 <main id="top" class="wrap">
   <div class="hero">
-    <div><div class="eyebrow">Midnight Rain edition · Windows</div><h1>Fish smarter.<br><span>Stay in control.</span></h1><p class="lead">A midnight-rain desktop companion for Fisch, with a custom Fisch cursor, cinematic rainfall, calibrated Auto Appraise tools, and duplicate management.</p><div class="actions"><a class="btn primary" href="https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS_Starter.zip" download>↓ Download FischOS v0.3.0</a><a class="btn secondary" href="https://github.com/crownycrowncrown3000/FischOS">View source ↗</a></div><div class="fine">Windows 10/11 · AutoHotkey v2 required · Experimental starter build</div></div>
-    <div class="preview"><div class="previewtop"><b>▣ FischOS</b><span>FISCH / MIDNIGHT RAIN WORKSPACE</span><span>v0.3.0</span></div><div class="prevbody"><aside class="prevside"><div class="prevbrand">FISCHOS</div><div class="navitem active">◈ Overview</div><div class="navitem">⌁ Fishing</div><div class="navitem">✧ Auto Appraise</div><div class="navitem">▦ Fish Manager</div><div class="navitem">⚙ Settings</div><div class="navitem">☷ Activity Log</div></aside><div class="prevmain"><h3>Control room</h3><div class="stats"><div class="stat">MACRO STATUS<b>IDLE</b></div><div class="stat">APPRAISAL<b>READY</b></div><div class="stat">FISHING<b>PROFILE REQUIRED</b></div></div><div class="start">▶ &nbsp; START FISHING</div><div class="start small">✧ &nbsp; START APPRAISE</div><div class="note">Auto Appraise uses calibrated screen coordinates and Windows OCR. Fishing integration remains pending the official V11 source and permission.</div></div></div></div>
+    <div><div class="eyebrow">Midnight Snow edition · Windows</div><h1>Fish smarter.<br><span>Stay in control.</span></h1><p class="lead">A midnight-snow desktop companion for Fisch, with a custom Fisch cursor, drifting snow particles, calibrated Auto Appraise tools, and duplicate management.</p><div class="actions"><a class="btn primary" href="https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS_Starter.zip" download>↓ Download FischOS v0.4.0</a><a class="btn secondary" href="https://github.com/crownycrowncrown3000/FischOS">View source ↗</a></div><div class="fine">Windows 10/11 · AutoHotkey v2 required · Experimental starter build</div></div>
+    <div class="preview"><div class="previewtop"><b>▣ FischOS</b><span>FISCH / MIDNIGHT RAIN WORKSPACE</span><span>v0.4.0</span></div><div class="prevbody"><aside class="prevside"><div class="prevbrand">FISCHOS</div><div class="navitem active">◈ Overview</div><div class="navitem">⌁ Fishing</div><div class="navitem">✧ Auto Appraise</div><div class="navitem">▦ Fish Manager</div><div class="navitem">⚙ Settings</div><div class="navitem">☷ Activity Log</div></aside><div class="prevmain"><h3>Control room</h3><div class="stats"><div class="stat">MACRO STATUS<b>IDLE</b></div><div class="stat">APPRAISAL<b>READY</b></div><div class="stat">FISHING<b>PROFILE REQUIRED</b></div></div><div class="start">▶ &nbsp; START FISHING</div><div class="start small">✧ &nbsp; START APPRAISE</div><div class="note">Auto Appraise uses calibrated screen coordinates and Windows OCR. Fishing integration remains pending the official V11 source and permission.</div></div></div></div>
   </div>
   <section id="features"><div class="sectionhead"><div class="eyebrow">Built for your workflow</div><h2>Everything in one control room.</h2><p>Clear modules, visible status, and configurable tools—without hiding what is experimental.</p></div><div class="cards">
-    <article class="card"><div class="ico">☔</div><h3>Midnight Rain visuals</h3><p>Animated cinematic rainfall, blue-glass panels, and a custom Fisch-shaped cursor on the website. The desktop app gets its own lightweight rain overlay.</p></article>
+    <article class="card"><div class="ico">☔</div><h3>Midnight Snow visuals</h3><p>Animated cinematic snowfall, blue-glass panels, and a custom Fisch-shaped cursor on the website. The desktop app gets its own lightweight snow overlay.</p></article>
     <article class="card"><div class="ico">✧</div><h3>Auto Appraise</h3><p>Mutation selection, Keep Shiny / Keep Sparkling options, calibrated controls, and OCR checks.</p></article>
     <article class="card"><div class="ico">▦</div><h3>Fish Manager</h3><p>Configure duplicate counts and slot navigation to help protect preferred fish.</p></article>
     <article class="card"><div class="ico">⚙</div><h3>Settings</h3><p>Save calibration coordinates and preferences locally in FischOS.ini.</p></article>
     <article class="card"><div class="ico">☷</div><h3>Activity log</h3><p>See recent actions, safety stops, and calibration events in one place.</p></article>
     <article class="card"><div class="ico">⛨</div><h3>Screen-first safety</h3><p>Uses normal calibrated screen interaction and OCR; no Roblox memory reading or process injection.</p></article>
   </div></section>
-  <section id="download"><div class="sectionhead"><div class="eyebrow">Latest build</div><h2>Get FischOS.</h2><p>Download the current starter package or inspect the source before running it.</p></div><div class="download"><div class="downloadbox"><span class="version">● LATEST · v0.3.0</span><h2>FischOS Starter</h2><p>The ZIP includes the AHK v2 script and setup guide, now with the Midnight Rain theme. It does not include Asphalt Cake's V11 macro.</p><ul class="checks"><li>Midnight Rain desktop theme and glass panels</li><li>Auto Appraise configuration UI</li><li>Fish Manager and settings</li><li>Start Fishing entry point</li><li>Midnight Rain UI and animated desktop rainfall</li></ul><a class="btn primary" href="https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS_Starter.zip" download>↓ Download ZIP</a> <a class="textlink" href="https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS.ahk">Download .ahk only</a></div><div class="statusbox"><h3>Fishing engine status</h3><div class="status"><span class="dot"></span> Integration pending</div><p>FischOS includes a Start Fishing button, but the actual V11 fishing module is not bundled yet. The official Asphalt Cake V11 source and permission to adapt it are required first.</p><p>We link to the creator's official resources below rather than using an unofficial mirror.</p></div></div></section>
+  <section id="download"><div class="sectionhead"><div class="eyebrow">Latest build</div><h2>Get FischOS.</h2><p>Download the current starter package or inspect the source before running it.</p></div><div class="download"><div class="downloadbox"><span class="version">● LATEST · v0.4.0</span><h2>FischOS Starter</h2><p>The ZIP includes the AHK v2 script and setup guide, now with the Midnight Snow theme. It does not include Asphalt Cake's V11 macro.</p><ul class="checks"><li>Midnight Snow desktop theme and glass panels</li><li>Auto Appraise configuration UI</li><li>Fish Manager and settings</li><li>Start Fishing entry point</li><li>Midnight Snow UI and animated desktop snowfall</li></ul><a class="btn primary" href="https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS_Starter.zip" download>↓ Download ZIP</a> <a class="textlink" href="https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS.ahk">Download .ahk only</a></div><div class="statusbox"><h3>Fishing engine status</h3><div class="status"><span class="dot"></span> Integration pending</div><p>FischOS includes a Start Fishing button, but the actual V11 fishing module is not bundled yet. The official Asphalt Cake V11 source and permission to adapt it are required first.</p><p>We link to the creator's official resources below rather than using an unofficial mirror.</p></div></div></section>
 </main>
 <section class="credit"><div class="wrap creditinner"><div><div class="eyebrow">Third-party credit</div><h2>Asphalt Cake · Original V11 macro</h2><p>FischOS is independent and is not affiliated with Asphalt Cake. The original V11 macro remains the creator's work; this starter download does not contain its code. Please use the creator's official channels for the original release.</p></div><div class="creditlinks"><a class="btn secondary" href="https://www.asphaltcake.com/fisch/fisch-macro-v11">Official V11 page ↗</a><a class="btn secondary" href="https://github.com/AsphaltCake">Creator GitHub ↗</a></div></div></section>
 <footer class="wrap"><span>© 2026 FischOS · Independent community project</span><span>AutoHotkey v2 · Experimental build · Check game rules before use</span></footer>
 
 <script>
 (() => {
-  const canvas = document.getElementById('rain-canvas');
+  const canvas = document.getElementById('snow-canvas');
   const ctx = canvas?.getContext('2d', { alpha: true });
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let width = 0, height = 0, dpr = 1, drops = [], raf = 0;
+  let width = 0, height = 0, dpr = 1, flakes = [], raf = 0;
   const random = (min, max) => Math.random() * (max - min) + min;
   function resize() {
     if (!canvas || !ctx) return;
@@ -104,33 +104,55 @@
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(520, Math.max(95, Math.round(width * height / 18000)));
-    drops = Array.from({length: count}, () => ({
-      x: random(-40, width + 40), y: random(-height, height),
-      length: random(10, 34), speed: random(6.5, 17), drift: random(-1.5, -.2),
-      alpha: random(.10, .38), weight: random(.45, 1.15),
-      glow: Math.random() > .84
+    const count = Math.min(620, Math.max(150, Math.round(width * height / 14500)));
+    flakes = Array.from({length: count}, () => ({
+      x: random(-30, width + 30), y: random(-height, height),
+      radius: random(.7, 2.8), speed: random(.35, 1.65),
+      drift: random(-.20, .20), sway: random(.25, 1.05),
+      phase: random(0, Math.PI * 2), alpha: random(.17, .68),
+      spin: random(-.012, .012), crystal: Math.random() > .94
     }));
     draw(0, true);
   }
   function draw(time, still = false) {
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
-    for (const d of drops) {
-      if (!still && !reduceMotion) { d.y += d.speed; d.x += d.drift; }
-      if (d.y > height + 45) { d.y = random(-140, -25); d.x = random(0, width); }
-      if (d.x < -40) d.x = width + 25;
-      ctx.lineWidth = d.weight;
-      ctx.strokeStyle = `rgba(${d.glow ? '170,224,246' : '112,171,205'},${d.alpha})`;
-      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.drift * 1.8, d.y + d.length); ctx.stroke();
-      if (d.glow) {
-        ctx.fillStyle = `rgba(177,230,249,${d.alpha * .7})`;
-        ctx.beginPath(); ctx.arc(d.x, d.y + d.length, 1.1, 0, Math.PI * 2); ctx.fill();
+    for (const f of flakes) {
+      if (!still && !reduceMotion) {
+        f.y += f.speed;
+        f.x += f.drift + Math.sin(time * .00065 + f.phase) * f.sway * .34;
       }
+      if (f.y > height + 12) { f.y = random(-35, -8); f.x = random(0, width); }
+      if (f.x < -12) f.x = width + 8;
+      if (f.x > width + 12) f.x = -8;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.globalAlpha = f.alpha;
+      ctx.fillStyle = f.crystal ? '#d9f3ff' : '#f2f9ff';
+      ctx.strokeStyle = 'rgba(204,235,255,.82)';
+      ctx.shadowColor = 'rgba(151,211,255,.68)';
+      ctx.shadowBlur = f.crystal ? 7 : 3;
+      if (f.crystal) {
+        ctx.rotate(time * f.spin * (still ? 0 : 1));
+        ctx.lineWidth = .75;
+        for (let arm = 0; arm < 3; arm++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath(); ctx.moveTo(-f.radius * 2.4, 0); ctx.lineTo(f.radius * 2.4, 0); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(f.radius * .8, 0); ctx.lineTo(f.radius * 1.45, -f.radius * .65);
+          ctx.moveTo(f.radius * .8, 0); ctx.lineTo(f.radius * 1.45, f.radius * .65);
+          ctx.moveTo(-f.radius * .8, 0); ctx.lineTo(-f.radius * 1.45, -f.radius * .65);
+          ctx.moveTo(-f.radius * .8, 0); ctx.lineTo(-f.radius * 1.45, f.radius * .65);
+          ctx.stroke();
+        }
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, f.radius, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     }
     if (!still && !reduceMotion) raf = requestAnimationFrame(draw);
   }
-  function initMidnightRain() {
+  function initMidnightSnow() {
     resize();
     if (!reduceMotion) raf = requestAnimationFrame(draw);
   }
@@ -139,7 +161,7 @@
     if (document.hidden) cancelAnimationFrame(raf);
     else if (!reduceMotion) raf = requestAnimationFrame(draw);
   });
-  initMidnightRain();
+  initMidnightSnow();
 
   const cursor = document.getElementById('fish-cursor');
   const finePointer = window.matchMedia('(pointer:fine)').matches;
@@ -159,8 +181,8 @@
     }
     document.addEventListener('pointerdown', () => { cursor.classList.add('clicking'); setTimeout(() => cursor.classList.remove('clicking'), 180); });
     document.addEventListener('pointerover', event => {
-      if (event.target.closest('a,button,[role=button]')) cursor.style.filter = 'drop-shadow(0 0 16px #a3e8ff)';
-      else cursor.style.filter = 'drop-shadow(0 0 8px #74c7ee99)';
+      if (event.target.closest('a,button,[role=button]')) cursor.style.filter = 'drop-shadow(0 0 16px #d9f2ff)';
+      else cursor.style.filter = 'drop-shadow(0 0 9px #b8e4ff99)';
     });
   }
 })();
