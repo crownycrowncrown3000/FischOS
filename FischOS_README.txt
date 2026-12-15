@@ -1,13 +1,13 @@
-# FischOS Frostfall — v1.0.3
+# FischOS Frostfall — v1.1.0
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
-FischOS is a Frostfall-themed desktop companion with a calibrated screen-based appraisal assistant, OCR keyword alerts, settings, duplicate-slot helpers, and a launcher for a user-supplied copy of Asphalt Cake's original V11 macro.
+FischOS is a Frostfall-themed desktop companion with a refreshed icy command deck, active-state navigation, a calibrated screen-based appraisal assistant, OCR keyword alerts, settings, duplicate-slot helpers, and a launcher for a user-supplied copy of Asphalt Cake's original V11 macro.
 
 ## Current features
 
 - Overview, Fishing, Hunt Watch, Auto Appraise, Fish Manager, Settings, and Activity Log tabs.
-- Frostfall desktop snowfall overlay and icy-blue interface.
+- Frostfall desktop snowfall overlay, icy-blue panels, redesigned sidebar, active menu states, and live page breadcrumb.
 - Auto Appraise configuration with 41 mutation choices, Keep Shiny, and Keep Sparkling.
 - Screen-coordinate calibration and Windows OCR through `FischOS_OCR.ps1`.
 - Hunt Watch: local alerts for keywords in a user-selected screen region.
@@ -72,7 +72,13 @@ FischOS is independent and is not affiliated with Asphalt Cake or Roblox. No IRU
 - Hunt Watch only reads the selected screen region and sends local alerts; it does not automate hunt interactions.
 - FischOS does not read Roblox memory, inject into Roblox, or invoke game remotes. Normal screen automation may still be restricted by Roblox or Fisch rules.
 
-## v1.0.3 fixes
+## v1.1.0 fixes and UI refresh
+
+- Rebuilt the desktop shell with a deeper ocean palette, glowing frost accent rail, active page highlighting, and a live workspace header.
+- Fixed the Activity Log crash by removing unsupported `Gui.ListBox.GetCount()` calls. The ListBox stays synchronized with the 250-entry `LOG_LINES` buffer.
+- Clear Log removes the tracked ListBox rows and writes a fresh clear event.
+
+## Earlier v1.0.3 fixes
 
 - Fixed a startup crash caused by the Activity Log ListBox receiving an empty string instead of an array.
 

@@ -1,15 +1,18 @@
-# FischOS Frostfall — v1.0.3
-
-## What's new in v1.0.3
-
-- Fixes startup crash on the Activity Log page: empty ListBox controls now receive an empty array as required by AutoHotkey v2.
-
+# FischOS Frostfall — v1.1.0
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
-FischOS keeps its Frostfall snowfall UI and adds a launcher for the user's locally supplied original Asphalt Cake Fisch Macro V11.
+FischOS returns with a rebuilt Frostfall command deck: active-state navigation, a live page breadcrumb, an icy session header, clearer module panels, and a more reliable Activity Log.
 
-## What's new in v1.0.3
+## What's new in v1.1.0
+
+- Reworked the desktop shell with a deep-ocean sidebar, icy accent rail, active navigation states, live page breadcrumbs, and a clearer safe-mode footer.
+- Refined button, panel, input, and status styling while keeping the existing FischOS modules and workflows intact.
+- Fixed the Activity Log crash: `Gui.ListBox` does not expose `GetCount()`. FischOS now tracks the ListBox row count with its 250-entry log buffer and removes rows by tracked count.
+- Clear Log now deletes the tracked rows safely, then records the clear event.
+- Audited the GUI's count calls: `GetCount()` remains in the mutation `ListView`, where that method is supported.
+
+## Earlier improvements retained from v1.0.3
 
 - Fixes the P hotkey so it toggles Hunt Watch when that page is active and stops an active Hunt Watch instead of unexpectedly opening the fishing launcher.
 - Prevents stale calibration points and out-of-screen duplicate-slot calculations from being used after a display or resolution change, including on multi-monitor setups.

@@ -12,7 +12,7 @@ SetTitleMatchMode 2
 CoordMode "Mouse", "Screen"
 
 global APP_NAME := "FischOS"
-global APP_VERSION := "v1.0.3"
+global APP_VERSION := "v1.1.0"
 global V11_PID := 0
 global V11_MACRO_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "MacroPath", "")
 global AHK_V1_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath", "")
@@ -24,6 +24,7 @@ global OCR_PS1 := A_ScriptDir "\FischOS_OCR.ps1"
 global OCR_OUT := A_Temp "\FischOS_OCR.txt"
 global MAIN := 0
 global PAGES := Map()
+global NAV_ITEMS := Map()
 global CURRENT_PAGE := "Overview"
 global UI := Map()
 global MUTATIONS := []
@@ -50,34 +51,51 @@ CreateSnowOverlay()
 ; ----------------------------- GUI ------------------------------------------
 
 BuildGui() {
-    global MAIN, UI, PAGES, APP_VERSION
-    MAIN := Gui("", "FischOS | Fisch Macro Companion")
-    MAIN.BackColor := "0B1522"
-    MAIN.SetFont("s10 cECF7FF", "Segoe UI")
+    global MAIN, UI, PAGES, APP_VERSION, NAV_ITEMS
+    MAIN := Gui("-Resize", "FischOS | Frostfall Control Center")
+    MAIN.BackColor := "081521"
+    MAIN.SetFont("s10 cF2FAFF", "Segoe UI")
     MAIN.OnEvent("Close", (*) => QuitApp())
 
-    ; Discord-inspired left rail and header.
-    MAIN.AddText("x0 y0 w224 h760 Background142538", "")
-    MAIN.AddText("x18 y18 w42 h42 Center 0x200 cFFFFFF Background78BFEA", "F")
-    MAIN.SetFont("s15 bold cFFFFFF", "Segoe UI")
-    MAIN.AddText("x70 y22 w138 h28", "FISCHOS")
-    MAIN.SetFont("s8 cB4C9DB", "Segoe UI")
-    MAIN.AddText("x70 y49 w138 h18", "FROSTFALL EDITION")
-    MAIN.AddText("x18 y88 w180 h18 c7895AE", "WORKSPACE")
+    ; Frostfall shell: deep-ocean sidebar, icy accent rail, and a live page header.
+    MAIN.AddText("x0 y0 w224 h760 Background081A2A", "")
+    MAIN.AddText("x0 y0 w224 h5 Background64C8EE", "")
+    MAIN.SetFont("s22 cFFFFFF", "Segoe UI Symbol")
+    MAIN.AddText("x16 y19 w46 h46 Center 0x200 Background245D7B", "❄")
+    MAIN.SetFont("s15 bold cF4FBFF", "Segoe UI")
+    MAIN.AddText("x72 y22 w136 h26", "FISCHOS")
+    MAIN.SetFont("s8 bold c89CDE8", "Segoe UI")
+    MAIN.AddText("x72 y48 w138 h18", "F R O S T F A L L")
+    MAIN.SetFont("s8 bold c779AB5", "Segoe UI")
+    MAIN.AddText("x18 y108 w188 h18", "WORKSPACE MODULES")
 
-    AddNav("Overview", 18, 116, "◈   Overview")
-    AddNav("Fishing", 18, 156, "⌁   Fishing")
-    AddNav("Hunt Watch", 18, 196, "◎   Hunt Watch")
-    AddNav("Appraise", 18, 236, "✧   Auto Appraise")
-    AddNav("Duplicates", 18, 276, "▦   Fish Manager")
-    AddNav("Settings", 18, 316, "⚙   Settings")
-    AddNav("Logs", 18, 356, "☷   Activity Log")
+    NAV_ITEMS := Map()
+    AddNav("Overview", 16, 140, "◈   COMMAND DECK")
+    AddNav("Fishing", 16, 182, "⌁   FISHING ENGINE")
+    AddNav("Hunt Watch", 16, 224, "◎   HUNT WATCH")
+    AddNav("Appraise", 16, 266, "✧   AUTO APPRAISE")
+    AddNav("Duplicates", 16, 308, "▦   FISH MANAGER")
+    AddNav("Settings", 16, 350, "⚙   SETTINGS")
+    AddNav("Logs", 16, 392, "☷   ACTIVITY LOG")
 
-    MAIN.AddText("x18 y690 w188 h20 c7895AE", "BETA  •  SCREEN-ONLY")
-    MAIN.AddText("x224 y0 w896 h64 Background1A3045", "")
-    MAIN.SetFont("s9 cB4C9DB", "Segoe UI")
-    MAIN.AddText("x250 y22 w460 h20", "FISCH  /  AUTOMATION WORKSPACE")
-    MAIN.AddText("x930 y22 w165 h20 Right", APP_VERSION "  •  FROSTFALL")
+    MAIN.AddText("x12 y642 w200 h94 Background102D42", "")
+    MAIN.SetFont("s8 bold c81B9D9", "Segoe UI")
+    MAIN.AddText("x26 y655 w170 h18", "LOCAL SESSION")
+    MAIN.SetFont("s9 bold c93EBD2", "Segoe UI")
+    MAIN.AddText("x26 y678 w172 h20", "●  SAFE MODE ACTIVE")
+    MAIN.SetFont("s8 cA8C2D5", "Segoe UI")
+    MAIN.AddText("x26 y704 w174 h18", "SCREEN-ONLY WORKFLOWS")
+
+    MAIN.AddText("x224 y0 w896 h76 Background102B40", "")
+    MAIN.AddText("x224 y74 w896 h2 Background64C8EE", "")
+    MAIN.SetFont("s8 bold c81B9D9", "Segoe UI")
+    MAIN.AddText("x252 y12 w520 h16", "F I S C H O S     /     F R O S T F A L L   W O R K S P A C E")
+    MAIN.SetFont("s12 bold cF2FAFF", "Segoe UI")
+    UI["PageCrumb"] := MAIN.AddText("x252 y34 w540 h24", "COMMAND DECK  /  OVERVIEW")
+    MAIN.SetFont("s9 bold c93EBD2", "Segoe UI")
+    MAIN.AddText("x850 y18 w244 h20 Right", "●  LOCAL SAFE MODE")
+    MAIN.SetFont("s8 cA8C2D5", "Segoe UI")
+    MAIN.AddText("x900 y45 w194 h16 Right", APP_VERSION "   /   SCREEN-ONLY")
 
     for pageName in ["Overview", "Fishing", "Hunt Watch", "Appraise", "Duplicates", "Settings", "Logs"]
         PAGES[pageName] := []
@@ -92,9 +110,11 @@ BuildGui() {
 }
 
 AddNav(page, x, y, label) {
-    global MAIN
-    c := MAIN.AddText("x" x " y" y " w188 h32 0x200 cD5D8DE Background1A3045", label)
+    global MAIN, NAV_ITEMS
+    c := MAIN.AddText("x" x " y" y " w192 h36 Center 0x200 cA8C2D5 Background102D42", label)
+    c.SetFont("s9 bold", "Segoe UI")
     c.OnEvent("Click", (*) => ShowPage(page))
+    NAV_ITEMS[page] := c
 }
 
 PageAdd(page, kind, options, value := "") {
@@ -126,169 +146,191 @@ PageEdit(page, options, value := "") => PageAdd(page, "Edit", options, value)
 PageCheck(page, options, value := "") => PageAdd(page, "CheckBox", options, value)
 
 PageButton(page, x, y, w, h, label, callback, accent := false) {
-    bg := accent ? "78BFEA" : "29445D"
-    c := PageAdd(page, "Text", "x" x " y" y " w" w " h" h " Center 0x200 cFFFFFF Background" bg, label)
+    bg := accent ? "348AB5" : "24465D"
+    c := PageAdd(page, "Text", "x" x " y" y " w" w " h" h " Center 0x200 cF5FCFF Background" bg, label)
+    c.SetFont("s10 bold", "Segoe UI")
     c.OnEvent("Click", callback)
     return c
 }
-
 BuildOverviewPage() {
     global UI
     PageText("Overview", "x254 y88 w500 h34 s20 bold cFFFFFF", "Control room")
-    PageText("Overview", "x254 y124 w700 h22 cB4C9DB", "A clean control panel for Fisch screen tools, hunt alerts and appraisal workflows.")
-    PageText("Overview", "x254 y170 w250 h112 Background142538 cFFFFFF", "")
-    PageText("Overview", "x274 y186 w210 h20 cB4C9DB", "MACRO STATUS")
-    UI["Status"] := PageText("Overview", "x274 y215 w210 h34 s20 bold c8ECBF0", "IDLE")
-    PageText("Overview", "x520 y170 w250 h112 Background142538 cFFFFFF", "")
-    PageText("Overview", "x540 y186 w210 h20 cB4C9DB", "APPRAISAL ENGINE")
-    UI["AppraiseStatus"] := PageText("Overview", "x540 y215 w210 h34 s16 bold c9BE7D7", "READY TO CALIBRATE")
-    PageText("Overview", "x786 y170 w300 h112 Background142538 cFFFFFF", "")
-    PageText("Overview", "x806 y186 w250 h20 cB4C9DB", "FISHING ENGINE")
-    PageText("Overview", "x806 y215 w250 h34 s16 bold c8ECBF0", "V11 SETUP REQUIRED")
+    PageText("Overview", "x254 y124 w700 h22 cA8C2D5", "Your Fisch workflow, redesigned for winter. Screen tools, alerts and appraisal controls in one polished command deck.")
+    PageText("Overview", "x254 y170 w250 h112 Background10273A cFFFFFF", "")
+    PageText("Overview", "x274 y186 w210 h20 cA8C2D5", "MACRO STATUS")
+    UI["Status"] := PageText("Overview", "x274 y215 w210 h34 s20 bold c89D0F2", "IDLE")
+    PageText("Overview", "x520 y170 w250 h112 Background10273A cFFFFFF", "")
+    PageText("Overview", "x540 y186 w210 h20 cA8C2D5", "APPRAISAL ENGINE")
+    UI["AppraiseStatus"] := PageText("Overview", "x540 y215 w210 h34 s16 bold c93EBD2", "READY TO CALIBRATE")
+    PageText("Overview", "x786 y170 w300 h112 Background10273A cFFFFFF", "")
+    PageText("Overview", "x806 y186 w250 h20 cA8C2D5", "FISHING ENGINE")
+    PageText("Overview", "x806 y215 w250 h34 s16 bold c89D0F2", "V11 PROFILE NEEDED")
 
     PageButton("Overview", 254, 298, 832, 38, "❄  Start Fishing", (*) => StartFishingGate(), true)
     PageButton("Overview", 254, 350, 150, 42, "✧  Start Appraise", (*) => StartAppraise(), true)
     PageButton("Overview", 416, 350, 120, 42, "■  Stop All", (*) => StopAllModules())
     PageButton("Overview", 548, 350, 150, 42, "⚙  Configure", (*) => ShowPage("Appraise"))
 
-    PageText("Overview", "x254 y414 w832 h112 Background142538", "")
-    PageText("Overview", "x274 y430 w790 h24 s12 bold cFFFFFF", "CURRENT BUILD NOTES")
-    PageText("Overview", "x274 y462 w790 h54 cD9E9F5", "FischOS launches your locally supplied Asphalt Cake V11 file as a separate AutoHotkey v1 process. The original V11 source remains unmodified; its P / O / M controls stay with V11. Falling snow is a lightweight click-through visual overlay.")
+    PageText("Overview", "x254 y414 w832 h112 Background10273A", "")
+    PageText("Overview", "x274 y430 w790 h24 s12 bold cFFFFFF", "FROSTFALL RELEASE NOTES")
+    PageText("Overview", "x274 y462 w790 h54 cE0F2FC", "FischOS launches your locally supplied Asphalt Cake V11 file as a separate AutoHotkey v1 process. The original V11 source remains unmodified; its P / O / M controls stay with V11. Falling snow is a lightweight click-through visual overlay.")
 
     PageText("Overview", "x254 y548 w832 h24 s12 bold cFFFFFF", "QUICK CONTROLS")
-    PageText("Overview", "x254 y580 w832 h56 cB4C9DB", "V11: P Start / stop  ·  O Reload  ·  M Exit     FischOS: F5/F6/F7 calibration  ·  F8 Emergency stop  ·  F9/F10 appraisal OCR  ·  F11/F12 Hunt Watch")
+    PageText("Overview", "x254 y580 w832 h56 cA8C2D5", "V11: P Start / stop  ·  O Reload  ·  M Exit     FischOS: F5/F6/F7 calibration  ·  F8 Emergency stop  ·  F9/F10 appraisal OCR  ·  F11/F12 Hunt Watch")
 }
 
 BuildFishingPage() {
     global UI
     PageText("Fishing", "x254 y88 w500 h34 s20 bold cFFFFFF", "Fishing")
-    PageText("Fishing", "x254 y124 w760 h22 cB4C9DB", "Launch the original Asphalt Cake V11 macro as a separate AutoHotkey v1 process.")
+    PageText("Fishing", "x254 y124 w760 h22 cA8C2D5", "Launch the original Asphalt Cake V11 macro as a separate AutoHotkey v1 process.")
 
-    PageText("Fishing", "x254 y170 w832 h140 Background142538", "")
+    PageText("Fishing", "x254 y170 w832 h140 Background10273A", "")
     PageText("Fishing", "x274 y188 w790 h24 s12 bold cFFFFFF", "AUTO-FISH ENGINE")
-    PageText("Fishing", "x274 y224 w790 h60 cD9E9F5", "FischOS does not rewrite V11. Select the official V11 script and an AutoHotkey v1 interpreter. Its original P / O / M controls remain in control while it runs.")
+    PageText("Fishing", "x274 y224 w790 h60 cE0F2FC", "FischOS does not rewrite V11. Select the official V11 script and an AutoHotkey v1 interpreter. Its original P / O / M controls remain in control while it runs.")
     PageButton("Fishing", 274, 278, 190, 32, "▶  Start V11 Fishing", (*) => StartFishingGate(), true)
     PageButton("Fishing", 478, 278, 150, 32, "■  Stop V11", (*) => StopV11())
     PageButton("Fishing", 642, 278, 160, 32, "Change V11 files", (*) => ResetV11Paths())
 
     PageText("Fishing", "x254 y336 w400 h24 s13 bold cFFFFFF", "Saved preferences (not applied)")
-    UI["LowerGraphics"] := PageCheck("Fishing", "x274 y374 w300 h24 cECF7FF", "Preference: lower graphics")
-    UI["CameraMode"] := PageCheck("Fishing", "x274 y408 w300 h24 cECF7FF", "Preference: camera mode")
-    UI["Zoom"] := PageCheck("Fishing", "x274 y442 w300 h24 cECF7FF", "Preference: zoom camera in")
-    UI["LookDown"] := PageCheck("Fishing", "x274 y476 w300 h24 cECF7FF", "Preference: look camera down")
-    UI["Blur"] := PageCheck("Fishing", "x274 y510 w300 h24 cECF7FF", "Preference: blur camera")
-    PageText("Fishing", "x650 y374 w400 h82 Background142538 cB4C9DB", "Compatibility note\nRoblox windowed mode is recommended. Keep the same UI navigation key in Fisch and in your macro profile. These values are saved in FischOS.ini for reference only. This build does not apply them to Roblox or modify V11.")
+    UI["LowerGraphics"] := PageCheck("Fishing", "x274 y374 w300 h24 cF2FAFF", "Preference: lower graphics")
+    UI["CameraMode"] := PageCheck("Fishing", "x274 y408 w300 h24 cF2FAFF", "Preference: camera mode")
+    UI["Zoom"] := PageCheck("Fishing", "x274 y442 w300 h24 cF2FAFF", "Preference: zoom camera in")
+    UI["LookDown"] := PageCheck("Fishing", "x274 y476 w300 h24 cF2FAFF", "Preference: look camera down")
+    UI["Blur"] := PageCheck("Fishing", "x274 y510 w300 h24 cF2FAFF", "Preference: blur camera")
+    PageText("Fishing", "x650 y374 w400 h82 Background10273A cA8C2D5", "Compatibility note\nRoblox windowed mode is recommended. Keep the same UI navigation key in Fisch and in your macro profile. These values are saved in FischOS.ini for reference only. This build does not apply them to Roblox or modify V11.")
 }
 
 BuildHuntWatchPage() {
     global UI
     PageText("Hunt Watch", "x254 y88 w500 h34 s20 bold cFFFFFF", "Hunt Watch")
-    PageText("Hunt Watch", "x254 y124 w790 h22 cB4C9DB", "Screen-only keyword alerts. FischOS reads the selected screen region and never clicks or interacts with hunt events.")
-    PageText("Hunt Watch", "x254 y170 w832 h132 Background142538", "")
+    PageText("Hunt Watch", "x254 y124 w790 h22 cA8C2D5", "Screen-only keyword alerts. FischOS reads the selected screen region and never clicks or interacts with hunt events.")
+    PageText("Hunt Watch", "x254 y170 w832 h132 Background10273A", "")
     PageText("Hunt Watch", "x274 y188 w790 h22 s12 bold cFFFFFF", "WATCH STATUS")
-    UI["HuntStatus"] := PageText("Hunt Watch", "x274 y222 w350 h28 s16 bold c9BE7D7", "NOT WATCHING")
+    UI["HuntStatus"] := PageText("Hunt Watch", "x274 y222 w350 h28 s16 bold c93EBD2", "NOT WATCHING")
     PageButton("Hunt Watch", 700, 214, 150, 34, "▶  Start Watch", (*) => StartHuntWatch(), true)
     PageButton("Hunt Watch", 866, 214, 170, 34, "■  Stop Watch", (*) => StopHuntWatch())
-    PageText("Hunt Watch", "x254 y330 w832 h170 Background142538", "")
+    PageText("Hunt Watch", "x254 y330 w832 h170 Background10273A", "")
     PageText("Hunt Watch", "x274 y348 w790 h22 s12 bold cFFFFFF", "SCREEN REGION & KEYWORDS")
-    UI["HuntROI"] := PageText("Hunt Watch", "x274 y382 w760 h22 cB4C9DB", "F11/F12 hunt text region: not set")
-    PageText("Hunt Watch", "x274 y418 w300 h18 cB4C9DB", "Alert keywords (comma-separated)")
-    UI["HuntKeywords"] := PageEdit("Hunt Watch", "x274 y440 w520 h28 Background1A3045 cFFFFFF", "hunt, whale, megalodon, shark")
-    PageText("Hunt Watch", "x820 y418 w180 h18 cB4C9DB", "Scan interval (ms)")
-    UI["HuntInterval"] := PageEdit("Hunt Watch", "x820 y440 w100 h28 Background1A3045 cFFFFFF", "3000")
-    PageText("Hunt Watch", "x254 y530 w832 h70 cB4C9DB", "F11 = capture the top-left corner of the visible hunt announcement/chat area. F12 = capture the bottom-right corner. Keep Roblox in the foreground. Alerts are local only; no game inputs are sent.")
+    UI["HuntROI"] := PageText("Hunt Watch", "x274 y382 w760 h22 cA8C2D5", "F11/F12 hunt text region: not set")
+    PageText("Hunt Watch", "x274 y418 w300 h18 cA8C2D5", "Alert keywords (comma-separated)")
+    UI["HuntKeywords"] := PageEdit("Hunt Watch", "x274 y440 w520 h28 Background17374D cFFFFFF", "hunt, whale, megalodon, shark")
+    PageText("Hunt Watch", "x820 y418 w180 h18 cA8C2D5", "Scan interval (ms)")
+    UI["HuntInterval"] := PageEdit("Hunt Watch", "x820 y440 w100 h28 Background17374D cFFFFFF", "3000")
+    PageText("Hunt Watch", "x254 y530 w832 h70 cA8C2D5", "F11 = capture the top-left corner of the visible hunt announcement/chat area. F12 = capture the bottom-right corner. Keep Roblox in the foreground. Alerts are local only; no game inputs are sent.")
 }
 
 BuildAppraisePage() {
     global UI, MUTATIONS
     PageText("Appraise", "x254 y88 w500 h34 s20 bold cFFFFFF", "Auto appraise")
-    PageText("Appraise", "x254 y124 w800 h22 cB4C9DB", "Choose the results to keep. Unchecked outcomes are rerolled, subject to duplicate protection.")
-    PageText("Appraise", "x254 y164 w832 h34 Background142538", "")
+    PageText("Appraise", "x254 y124 w800 h22 cA8C2D5", "Choose the results to keep. Unchecked outcomes are rerolled, subject to duplicate protection.")
+    PageText("Appraise", "x254 y164 w832 h34 Background10273A", "")
     UI["AppraisePass"] := PageCheck("Appraise", "x274 y170 w300 h22 cFFFFFF", "I own the Appraise Anywhere gamepass")
     UI["KeepShiny"] := PageCheck("Appraise", "x590 y170 w180 h22 cFFFFFF", "Keep Shiny")
     UI["KeepSparkling"] := PageCheck("Appraise", "x780 y170 w200 h22 cFFFFFF", "Keep Sparkling")
 
     PageText("Appraise", "x254 y214 w500 h24 s12 bold cFFFFFF", "APPRAISABLE MUTATIONS  •  41 OPTIONS")
-    PageText("Appraise", "x254 y242 w832 h20 cB4C9DB", "Tick every mutation you want to keep. If none are selected, the appraiser will not start.")
+    PageText("Appraise", "x254 y242 w832 h20 cA8C2D5", "Tick every mutation you want to keep. If none are selected, the appraiser will not start.")
     UI["MutationList"] := PageAdd("Appraise", "ListView", "x254 y270 w500 h340 Checked -Multi", ["Keep mutation", "Base chance"])
     UI["MutationList"].ModifyCol(1, 300)
     UI["MutationList"].ModifyCol(2, 130)
     for item in MUTATIONS
         UI["MutationList"].Add("", item[1], item[2])
 
-    PageText("Appraise", "x778 y214 w308 h396 Background142538", "")
+    PageText("Appraise", "x778 y214 w308 h396 Background10273A", "")
     PageText("Appraise", "x798 y234 w270 h24 s12 bold cFFFFFF", "APPRAISAL SETTINGS")
-    PageText("Appraise", "x798 y274 w260 h18 cB4C9DB", "Fish name (exactly as shown)")
-    UI["FishName"] := PageEdit("Appraise", "x798 y296 w260 h28 Background1A3045 cFFFFFF", "")
-    PageText("Appraise", "x798 y340 w260 h18 cB4C9DB", "Wait after each appraisal (ms)")
-    UI["WaitMs"] := PageEdit("Appraise", "x798 y362 w100 h28 Background1A3045 cFFFFFF", "2200")
+    PageText("Appraise", "x798 y274 w260 h18 cA8C2D5", "Fish name (exactly as shown)")
+    UI["FishName"] := PageEdit("Appraise", "x798 y296 w260 h28 Background17374D cFFFFFF", "")
+    PageText("Appraise", "x798 y340 w260 h18 cA8C2D5", "Wait after each appraisal (ms)")
+    UI["WaitMs"] := PageEdit("Appraise", "x798 y362 w100 h28 Background17374D cFFFFFF", "2200")
     UI["UseConfirm"] := PageCheck("Appraise", "x798 y408 w260 h22 cFFFFFF", "Click confirmation button")
-    PageText("Appraise", "x798 y438 w260 h38 c9BE7D7", "Stops on OCR failure or fish-name mismatch. OCR can still misread.")
+    PageText("Appraise", "x798 y438 w260 h38 c93EBD2", "Stops on OCR failure or fish-name mismatch. OCR can still misread.")
     PageButton("Appraise", 798, 486, 260, 36, "▶  Start Auto Appraise", (*) => StartAppraise(), true)
     PageButton("Appraise", 798, 532, 260, 36, "■  Stop Appraise", (*) => StopAppraise("Stopped by user"))
-    PageText("Appraise", "x798 y580 w260 h48 cB4C9DB", "Requires F5/F6 calibration and a readable OCR region (F9/F10).")
+    PageText("Appraise", "x798 y580 w260 h48 cA8C2D5", "Requires F5/F6 calibration and a readable OCR region (F9/F10).")
 }
 
 BuildDuplicatesPage() {
     global UI
     PageText("Duplicates", "x254 y88 w500 h34 s20 bold cFFFFFF", "Fish manager")
-    PageText("Duplicates", "x254 y124 w800 h22 cB4C9DB", "Protect valuable duplicates when an unwanted permanent attribute appears.")
-    PageText("Duplicates", "x254 y170 w832 h280 Background142538", "")
+    PageText("Duplicates", "x254 y124 w800 h22 cA8C2D5", "Protect valuable duplicates when an unwanted permanent attribute appears.")
+    PageText("Duplicates", "x254 y170 w832 h280 Background10273A", "")
     PageText("Duplicates", "x274 y188 w790 h24 s12 bold cFFFFFF", "DUPLICATE SWAP")
     UI["SwapEnabled"] := PageCheck("Duplicates", "x274 y226 w500 h24 cFFFFFF", "Skip fish with unwanted Shiny / Sparkling and move to another duplicate")
-    UI["MinCopies"] := PageEdit("Duplicates", "x274 y270 w100 h28 Background1A3045 cFFFFFF", "6")
-    PageText("Duplicates", "x390 y275 w500 h20 cB4C9DB", "Minimum copies required before swapping")
-    UI["CopyCount"] := PageEdit("Duplicates", "x274 y318 w100 h28 Background1A3045 cFFFFFF", "6")
-    PageText("Duplicates", "x390 y323 w400 h20 cB4C9DB", "Number of identical fish you have (manual count)")
-    UI["SlotCols"] := PageEdit("Duplicates", "x274 y366 w100 h28 Background1A3045 cFFFFFF", "6")
-    PageText("Duplicates", "x390 y371 w400 h20 cB4C9DB", "Number of inventory columns before wrapping")
-    PageText("Duplicates", "x274 y414 w770 h24 cB4C9DB", "Arrange identical fish in adjacent inventory slots. F7 records the first slot; spacing is configured below.")
+    UI["MinCopies"] := PageEdit("Duplicates", "x274 y270 w100 h28 Background17374D cFFFFFF", "6")
+    PageText("Duplicates", "x390 y275 w500 h20 cA8C2D5", "Minimum copies required before swapping")
+    UI["CopyCount"] := PageEdit("Duplicates", "x274 y318 w100 h28 Background17374D cFFFFFF", "6")
+    PageText("Duplicates", "x390 y323 w400 h20 cA8C2D5", "Number of identical fish you have (manual count)")
+    UI["SlotCols"] := PageEdit("Duplicates", "x274 y366 w100 h28 Background17374D cFFFFFF", "6")
+    PageText("Duplicates", "x390 y371 w400 h20 cA8C2D5", "Number of inventory columns before wrapping")
+    PageText("Duplicates", "x274 y414 w770 h24 cA8C2D5", "Arrange identical fish in adjacent inventory slots. F7 records the first slot; spacing is configured below.")
 
-    PageText("Duplicates", "x254 y474 w832 h130 Background142538", "")
+    PageText("Duplicates", "x254 y474 w832 h130 Background10273A", "")
     PageText("Duplicates", "x274 y492 w790 h20 s12 bold cFFFFFF", "INVENTORY GRID SPACING")
-    PageText("Duplicates", "x274 y530 w125 h18 cB4C9DB", "Horizontal step")
-    UI["StepX"] := PageEdit("Duplicates", "x274 y552 w95 h28 Background1A3045 cFFFFFF", "62")
-    PageText("Duplicates", "x405 y530 w125 h18 cB4C9DB", "Vertical step")
-    UI["StepY"] := PageEdit("Duplicates", "x405 y552 w95 h28 Background1A3045 cFFFFFF", "62")
-    PageText("Duplicates", "x560 y530 w500 h48 cB4C9DB", "Important: copy count and grid spacing are user-entered. The script verifies the fish name in the details panel before it appraises the next slot.")
+    PageText("Duplicates", "x274 y530 w125 h18 cA8C2D5", "Horizontal step")
+    UI["StepX"] := PageEdit("Duplicates", "x274 y552 w95 h28 Background17374D cFFFFFF", "62")
+    PageText("Duplicates", "x405 y530 w125 h18 cA8C2D5", "Vertical step")
+    UI["StepY"] := PageEdit("Duplicates", "x405 y552 w95 h28 Background17374D cFFFFFF", "62")
+    PageText("Duplicates", "x560 y530 w500 h48 cA8C2D5", "Important: copy count and grid spacing are user-entered. The script verifies the fish name in the details panel before it appraises the next slot.")
 }
 
 BuildSettingsPage() {
     global UI, COORDS
     PageText("Settings", "x254 y88 w500 h34 s20 bold cFFFFFF", "Settings & calibration")
-    PageText("Settings", "x254 y124 w800 h22 cB4C9DB", "Use the function keys while Fisch is visible to record screen positions.")
+    PageText("Settings", "x254 y124 w800 h22 cA8C2D5", "Use the function keys while Fisch is visible to record screen positions.")
 
-    PageText("Settings", "x254 y170 w832 h190 Background142538", "")
+    PageText("Settings", "x254 y170 w832 h190 Background10273A", "")
     PageText("Settings", "x274 y188 w790 h24 s12 bold cFFFFFF", "SCREEN COORDINATES")
-    UI["CoordAppraise"] := PageText("Settings", "x274 y226 w330 h20 cB4C9DB", "F5 Appraise button: not set")
-    UI["CoordConfirm"] := PageText("Settings", "x274 y254 w330 h20 cB4C9DB", "F6 Confirmation button: not set")
-    UI["CoordSlot"] := PageText("Settings", "x274 y282 w330 h20 cB4C9DB", "F7 First duplicate slot: not set")
-    UI["CoordROI"] := PageText("Settings", "x640 y226 w410 h48 cB4C9DB", "F9/F10 OCR region: not set")
-    PageText("Settings", "x640 y282 w400 h40 cB4C9DB", "F8 is an emergency stop. F9 = top-left of fish details text; F10 = bottom-right.")
+    UI["CoordAppraise"] := PageText("Settings", "x274 y226 w330 h20 cA8C2D5", "F5 Appraise button: not set")
+    UI["CoordConfirm"] := PageText("Settings", "x274 y254 w330 h20 cA8C2D5", "F6 Confirmation button: not set")
+    UI["CoordSlot"] := PageText("Settings", "x274 y282 w330 h20 cA8C2D5", "F7 First duplicate slot: not set")
+    UI["CoordROI"] := PageText("Settings", "x640 y226 w410 h48 cA8C2D5", "F9/F10 OCR region: not set")
+    PageText("Settings", "x640 y282 w400 h40 cA8C2D5", "F8 is an emergency stop. F9 = top-left of fish details text; F10 = bottom-right.")
 
-    PageText("Settings", "x254 y390 w832 h160 Background142538", "")
+    PageText("Settings", "x254 y390 w832 h160 Background10273A", "")
     PageText("Settings", "x274 y408 w790 h24 s12 bold cFFFFFF", "HOTKEYS")
-    PageText("Settings", "x274 y446 w780 h60 cD9E9F5", "P  Start / stop current module\nO  Reload FischOS\nM  Exit FischOS\nF8  Emergency stop\nF5 / F6 / F7 / F9 / F10  Calibration")
+    PageText("Settings", "x274 y446 w780 h60 cE0F2FC", "P  Start / stop current module\nO  Reload FischOS\nM  Exit FischOS\nF8  Emergency stop\nF5 / F6 / F7 / F9 / F10  Calibration")
     PageButton("Settings", 274, 504, 150, 30, "Save settings", (*) => SaveAllSettings(), true)
 
-    PageText("Settings", "x254 y580 w832 h60 cB4C9DB", "OCR uses Windows PowerShell 5.1 + Windows OCR. The OCR capture is limited to the region you select; no Roblox memory or process data is read.")
+    PageText("Settings", "x254 y580 w832 h60 cA8C2D5", "OCR uses Windows PowerShell 5.1 + Windows OCR. The OCR capture is limited to the region you select; no Roblox memory or process data is read.")
 }
 
 BuildLogsPage() {
-    global UI
+    global UI, LOG_LINES
     PageText("Logs", "x254 y88 w500 h34 s20 bold cFFFFFF", "Activity log")
-    PageText("Logs", "x254 y124 w800 h22 cB4C9DB", "Recent actions and safety checks.")
-    UI["LogList"] := PageAdd("Logs", "ListBox", "x254 y170 w832 h400 Background142538 cFFFFFF")
+    PageText("Logs", "x254 y124 w800 h22 cA8C2D5", "Recent actions, module transitions, calibration events and safety stops.")
+    UI["LogList"] := PageAdd("Logs", "ListBox", "x254 y170 w832 h400 Background10273A cFFFFFF")
+    for entry in LOG_LINES
+        UI["LogList"].Add([entry])
     PageButton("Logs", 254, 590, 140, 34, "Clear log", (*) => ClearLog())
     PageButton("Logs", 408, 590, 140, 34, "Save settings", (*) => SaveAllSettings(), true)
+    PageText("Logs", "x790 y598 w296 h20 Right s8 bold c81B9D9", "AUTO-TRIMMED  /  LAST 250 ENTRIES")
 }
-
 ShowPage(name) {
-    global PAGES, CURRENT_PAGE
+    global PAGES, CURRENT_PAGE, NAV_ITEMS, UI
+    if !PAGES.Has(name)
+        return
+    crumbs := Map(
+        "Overview", "COMMAND DECK  /  OVERVIEW",
+        "Fishing", "FISHING ENGINE  /  LAUNCHER",
+        "Hunt Watch", "HUNT WATCH  /  SCREEN ALERTS",
+        "Appraise", "AUTO APPRAISE  /  MUTATION TARGETS",
+        "Duplicates", "FISH MANAGER  /  DUPLICATE PROTECTION",
+        "Settings", "SETTINGS  /  CALIBRATION",
+        "Logs", "ACTIVITY LOG  /  RECENT EVENTS"
+    )
     for pageName, controls in PAGES {
+        isActive := (pageName = name)
         for c in controls
-            c.Visible := (pageName = name)
+            c.Visible := isActive
+        if NAV_ITEMS.Has(pageName) {
+            if isActive
+                NAV_ITEMS[pageName].Opt("Background2A6F94 cFFFFFF")
+            else
+                NAV_ITEMS[pageName].Opt("Background102D42 cA8C2D5")
+        }
     }
+    if UI.Has("PageCrumb")
+        UI["PageCrumb"].Text := crumbs.Has(name) ? crumbs[name] : "FROSTFALL WORKSPACE"
     CURRENT_PAGE := name
 }
 
@@ -409,9 +451,9 @@ StartAppraise() {
 
     IS_APPRAISING := true
     UI["Status"].Text := "APPRAISING"
-    UI["Status"].Opt("c9BE7D7")
+    UI["Status"].Opt("c93EBD2")
     UI["AppraiseStatus"].Text := "RUNNING"
-    UI["AppraiseStatus"].Opt("c9BE7D7")
+    UI["AppraiseStatus"].Opt("c93EBD2")
     Log("Auto Appraise started for " targetName ".")
     MAIN.Hide()
     WinActivate("ahk_exe RobloxPlayerBeta.exe")
@@ -528,9 +570,9 @@ SafeStop(reason, success := false) {
     SetTimer(AppraiseStep, 0)
     if IsObject(UI) && UI.Has("Status") {
         UI["Status"].Text := success ? "TARGET FOUND" : "STOPPED"
-        UI["Status"].Opt(success ? "c9BE7D7" : "c8ECBF0")
+        UI["Status"].Opt(success ? "c93EBD2" : "c89D0F2")
         UI["AppraiseStatus"].Text := success ? "TARGET FOUND" : "STOPPED"
-        UI["AppraiseStatus"].Opt(success ? "c9BE7D7" : "c8ECBF0")
+        UI["AppraiseStatus"].Opt(success ? "c93EBD2" : "c89D0F2")
     }
     Log(reason)
     MAIN.Show()
@@ -874,7 +916,7 @@ StartFishingGate() {
         Run('"' AHK_V1_PATH '" "' V11_MACRO_PATH '"', A_ScriptDir, , &V11_PID)
         Log("Launched original Asphalt Cake V11 with AutoHotkey " version ". V11 source was not modified.")
         UI["Status"].Text := "V11 RUNNING"
-        UI["Status"].Opt("c9BE7D7")
+        UI["Status"].Opt("c93EBD2")
         SetAppHotkeys(false)
         SetTimer(CheckV11Process, 1000)
     } catch as err {
@@ -911,7 +953,7 @@ CheckV11Process() {
         SetAppHotkeys(true)
         Log("V11 process ended; FischOS hotkeys restored.")
         UI["Status"].Text := "IDLE"
-        UI["Status"].Opt("c8ECBF0")
+        UI["Status"].Opt("c89D0F2")
     }
 }
 
@@ -925,7 +967,7 @@ StopV11() {
     SetTimer(CheckV11Process, 0)
     SetAppHotkeys(true)
     UI["Status"].Text := "IDLE"
-    UI["Status"].Opt("c8ECBF0")
+    UI["Status"].Opt("c89D0F2")
 }
 
 StopAllModules() {
@@ -1040,24 +1082,28 @@ Log(message) {
     global LOG_LINES, UI
     stamp := FormatTime(, "HH:mm:ss")
     entry := "[" stamp "] " message
-    LOG_LINES.Push(entry)
-    if LOG_LINES.Length > 250
+
+    ; The ListBox has no GetCount() method. Keep its row count in LOG_LINES.
+    if LOG_LINES.Length >= 250 {
         LOG_LINES.RemoveAt(1)
-    if UI.Has("LogList") {
-        UI["LogList"].Add([entry])
-        while UI["LogList"].GetCount() > 250
+        if UI.Has("LogList")
             UI["LogList"].Delete(1)
     }
+    LOG_LINES.Push(entry)
+    if UI.Has("LogList")
+        UI["LogList"].Add([entry])
 }
 
 ClearLog() {
     global LOG_LINES, UI
+    oldCount := LOG_LINES.Length
     LOG_LINES := []
-    while UI["LogList"].GetCount() > 0
-        UI["LogList"].Delete(1)
-    Log("Log cleared.")
+    if UI.Has("LogList") {
+        Loop oldCount
+            UI["LogList"].Delete(1)
+    }
+    Log("Activity log cleared.")
 }
-
 ReadPositiveInt(value, fallback) {
     try {
         n := Integer(value)
