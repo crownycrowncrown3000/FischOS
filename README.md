@@ -1,10 +1,15 @@
-# FischOS Frostfall — v1.0.1
+# FischOS Frostfall — v1.0.2
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
 FischOS keeps its Frostfall snowfall UI and adds a launcher for the user's locally supplied original Asphalt Cake Fisch Macro V11.
 
-## What's new in v1.0.1
+## What's new in v1.0.2
+
+- Fixes the P hotkey so it toggles Hunt Watch when that page is active and stops an active Hunt Watch instead of unexpectedly opening the fishing launcher.
+- Prevents stale calibration points and out-of-screen duplicate-slot calculations from being used after a display or resolution change.
+- Adds a Change V11 files control so saved macro/interpreter paths can be reset without manually editing FischOS.ini.
+- Improves OCR helper error reporting and cleanup; the UI now accurately explains that OCR can still misread text.
 
 - Adds Hunt Watch: configurable screen-region OCR keyword alerts with local sound and desktop notifications. It sends no game inputs.
 - F11/F12 calibrate the Hunt Watch text region; F9/F10 remain dedicated to appraisal OCR.
@@ -46,7 +51,7 @@ FischOS is an independent companion and is not affiliated with Asphalt Cake or R
 
 ## Appraisal and safety
 
-The appraisal assistant uses calibrated screen coordinates and Windows OCR. It stops on uncertain OCR and should be tested with inexpensive fish first. Appraise Anywhere requires ownership of the gamepass and its UI visible. Duplicate swapping relies on manually configured inventory layout and same-species fish. Check Roblox and game rules before using automation.
+The appraisal assistant uses calibrated screen coordinates and Windows OCR. It stops when OCR fails or the fish-name check does not match, but OCR can still misread text; it cannot guarantee mutation recognition. Test with inexpensive fish first and supervise every run. Appraise Anywhere requires ownership of the gamepass and its UI visible. Duplicate swapping relies on manually configured inventory layout and same-species fish. It stops if the calculated next slot is outside the current screen or the details panel cannot be verified. Check Roblox and game rules before using automation.
 
 ## Download
 
