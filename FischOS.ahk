@@ -767,13 +767,17 @@ StartFishingGate() {
     }
     if !V11_MACRO_PATH || !FileExist(V11_MACRO_PATH) {
         initial := FileExist(A_ScriptDir "\\Fisch Macro V11.ahk") ? A_ScriptDir "\\Fisch Macro V11.ahk" : A_ScriptDir
-        if !FileSelectFile(&V11_MACRO_PATH, 3, initial, "Select your original Asphalt Cake V11 macro", "AutoHotkey scripts (*.ahk)")
+        selectedMacro := FileSelect(3, initial, "Select your original Asphalt Cake V11 macro", "AutoHotkey scripts (*.ahk)")
+        if !selectedMacro
             return
+        V11_MACRO_PATH := selectedMacro
         IniWrite(V11_MACRO_PATH, A_ScriptDir "\\FischOS.ini", "V11", "MacroPath")
     }
     if !AHK_V1_PATH || !FileExist(AHK_V1_PATH) {
-        if !FileSelectFile(&AHK_V1_PATH, 3, A_ProgramFiles "\\AutoHotkey", "Select AutoHotkey v1 interpreter", "AutoHotkey executable (*.exe)")
+        selectedInterpreter := FileSelect(3, A_ProgramFiles "\\AutoHotkey", "Select AutoHotkey v1 interpreter", "AutoHotkey executable (*.exe)")
+        if !selectedInterpreter
             return
+        AHK_V1_PATH := selectedInterpreter
         IniWrite(AHK_V1_PATH, A_ScriptDir "\\FischOS.ini", "V11", "InterpreterPath")
     }
     try version := FileGetVersion(AHK_V1_PATH)
