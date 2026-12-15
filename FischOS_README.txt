@@ -1,95 +1,68 @@
-FISCHOS v0.1.0 - README
-======================
+# FischOS v0.2.0
 
-WHAT THIS BUILD DOES
---------------------
-- Discord-inspired dark GUI with Overview, Fishing, Auto Appraise, Fish Manager,
-  Settings and Activity Log pages.
-- P / O / M hotkeys are provided as compatibility defaults:
-    P = start/stop the current module
-    O = reload FischOS
-    M = exit FischOS
-  These hotkeys are scoped to the Roblox Player window so they do not fire while
-  typing in FischOS.
-- Auto Appraise has a 41-entry appraisable-mutation checklist, keep-Shiny and
-  keep-Sparkling options, OCR checks, an appraisal limit, and duplicate fish
-  skipping.
-- Duplicate swapping assumes same-species fish are arranged in adjacent slots.
-  The fish name is OCR-checked before the next fish is appraised.
-- Settings and calibrations are saved in FischOS.ini beside the script.
+**Windows desktop companion for Fisch · AutoHotkey v2**
 
-IMPORTANT LIMITATION
---------------------
-This is a starter build, not a complete auto-fishing/reel macro. The Fishing page
-is intentionally gated. The latest Asphalt Cake channel release I could verify
-is not confirmed to be an AutoHotkey release, and a reliable fishing controller
-requires a tested reel-bar vision profile for the user's actual game UI and
-resolution. This build does not pretend that fixed-timing clicks are equivalent
-or safe. It does not copy Asphalt Cake's source code.
+FischOS has a Discord-inspired dark interface with Overview, Fishing, Auto Appraise, Fish Manager, Settings, and Activity Log tabs.
 
-APPRAISE ANYWHERE
------------------
-The appraise assistant is designed around the Appraise Anywhere inventory
-button. Tick the gamepass checkbox only if you own the pass and have the button
-visible in the fish details panel. The script only sends normal mouse clicks to
-coordinates you calibrate. It does not read Roblox memory, inject code, or use
-remote calls.
+## What's new in v0.2.0
 
-REQUIREMENTS
-------------
+- Added a prominent **Start Fishing** entry point above **Start Appraise** on the Overview screen.
+- Updated the Overview build notes and version label.
+- Added the FischOS download website and a refreshed starter package.
+- Fishing automation remains gated until the official Asphalt Cake V11 AHK source is supplied and permission to adapt/redistribute is confirmed.
+
+## Current features
+
+- Auto Appraise UI with 41 mutation choices and separate Keep Shiny / Keep Sparkling switches.
+- User-calibrated screen controls and Windows OCR region capture.
+- Fish Manager for manually configured duplicate slots.
+- Settings persistence in `FischOS.ini`.
+- Activity log and emergency stop.
+
+## Requirements
+
 - Windows 10/11
-- AutoHotkey v2 (not AutoHotkey v1)
-- Roblox Player desktop app (RobloxPlayerBeta.exe)
+- AutoHotkey v2 (not v1)
+- Roblox Player desktop app (`RobloxPlayerBeta.exe`)
 - Windows PowerShell 5.1 and an installed Windows OCR language pack
 
-FIRST-TIME SETUP
-----------------
-1. Save FischOS.ahk and run it with AutoHotkey v2.
-2. Open Fisch and turn on the Appraise Anywhere UI by selecting a fish in your
-   inventory. Keep the appraise/details panel visible.
-3. Open FischOS > Settings.
-4. Move the mouse over the Appraise button and press F5 while Roblox is active.
-5. If the game shows a second confirmation button, hover it and press F6. Then
-   enable "Click confirmation button" in Auto Appraise.
-6. In the fish details text area, hover the top-left corner and press F9. Hover
-   the bottom-right corner and press F10. The region must include the fish name
-   and its visible mutation/attribute text.
-7. If duplicate swapping is enabled, arrange identical fish in adjacent
-   inventory slots. Hover the first slot and press F7. Set the number of copies,
-   grid columns, and horizontal/vertical slot spacing in Fish Manager.
-8. In Auto Appraise, enter the exact fish name and select one or more mutation
-   targets. Tick Appraise Anywhere and choose whether Shiny/Sparkling should be
-   kept. Start with a low-value test fish and verify the coordinates before
-   using valuable fish.
+## Download
 
-CALIBRATION KEYS
-----------------
-F5 = Appraise button coordinate
-F6 = Confirmation button coordinate
-F7 = First duplicate slot coordinate
-F8 = Emergency stop
-F9 = OCR-region top-left
-F10 = OCR-region bottom-right
+Download the current package from the [FischOS website](https://fischos.vercel.app/) or directly from [FischOS_Starter.zip](https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS_Starter.zip).
 
-SAFETY NOTES
-------------
-- The appraiser stops if OCR is empty, the fish name does not match, Roblox is
-  no longer the foreground window, or the configured cycle limit is reached.
-- Shiny and Sparkling are treated as persistent attributes. If either one is
-  unwanted, FischOS can skip to another duplicate when the duplicate-swap option
-  is enabled and the configured copy threshold is met.
-- Duplicate count and inventory grid spacing are entered by the user; this
-  build does not infer the full inventory count automatically.
-- Screen coordinates are sensitive to window movement, scaling, resolution and
-  UI changes. Recalibrate after changing any of those settings.
-- OCR may misread stylized text. Test on inexpensive fish first. If the script
-  stops on an uncertain result, that is intentional.
-- Macros may be subject to Roblox/game rules. Check the current game and Roblox
-  terms before using automation.
+## Setup
 
-KNOWN NOT-YET-IMPLEMENTED FEATURE
----------------------------------
-The live fishing / shake / reel controller is not implemented in this starter
-build. The Fishing page shows the planned startup preferences, but does not
-apply them. A tested bar-detection profile and current official AHK reference
-are needed before enabling that engine.
+1. Install AutoHotkey v2.
+2. Download `FischOS.ahk` or the ZIP package from the FischOS website/GitHub.
+3. Run `FischOS.ahk` with AutoHotkey v2.
+4. For appraisal, open Fisch and show a fish details panel. In Settings, hover over the Appraise button and press F5. If applicable, capture confirmation with F6. Capture the OCR region with F9 (top-left) and F10 (bottom-right).
+5. In Auto Appraise, enter the exact fish name, choose mutation targets, and select Keep Shiny / Keep Sparkling preferences. Test with inexpensive fish first.
+6. For duplicate handling, configure the count and inventory grid, then capture the first slot with F7.
+
+## Hotkeys
+
+ |  Key  |  Action  | 
+ | --- | --- | 
+ |  P  |  Start/stop current module  | 
+ |  O  |  Reload FischOS  | 
+ |  M  |  Exit FischOS  | 
+ |  F8  |  Emergency stop  | 
+ |  F5  |  Capture Appraise button  | 
+ |  F6  |  Capture confirmation button  | 
+ |  F7  |  Capture first duplicate slot  | 
+ |  F9 / F10  |  Capture OCR region corners  | 
+
+## Fishing module status
+
+The **Start Fishing** button is present in the UI, but the actual V11 fishing engine is not bundled or enabled in this release. The official Asphalt Cake V11 page distributes the macro through the creator's own channels and does not provide a clear reuse license. FischOS will not include or modify a third-party macro until the official source and permission are available.
+
+- Official V11 page: https://www.asphaltcake.com/fisch/fisch-macro-v11
+- Creator GitHub: https://github.com/AsphaltCake
+
+FischOS is an independent project and is not affiliated with Asphalt Cake. Credit and links are provided for attribution/discovery; this release does not contain Asphalt Cake's V11 code.
+
+## Safety / limitations
+
+The appraisal assistant uses calibrated screen coordinates and OCR; it does not read Roblox memory, inject into the process, or invoke game remotes. OCR can misread text, and screen coordinates need recalibration after changing window position, resolution, or scaling. Duplicate swapping assumes adjacent, same-species fish and relies on manually entered inventory counts/grid spacing.
+
+This is an experimental starter build. Verify the game and Roblox rules before using automation.
