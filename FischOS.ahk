@@ -6,8 +6,8 @@
 ; This build includes the Discord-inspired UI, settings/profile persistence,
 ; hotkeys and a calibrated OCR-based appraisal assistant.  The fishing/reel
 ; controller is deliberately gated: it needs a verified per-resolution reel
-; profile and the current official Asphalt Cake AHK source is not publicly
-; confirmed as an AHK release.  No game memory, injection, or remote calls are used.
+; profile and the official Asphalt Cake V11 AHK file and permission to adapt or
+; redistribute it are not included in this build.  No game memory, injection, or remote calls are used.
 
 SendMode "Input"
 SetTitleMatchMode 2
@@ -58,7 +58,7 @@ BuildGui() {
     MAIN.SetFont("s15 bold cFFFFFF", "Segoe UI")
     MAIN.AddText("x70 y22 w138 h28", "FISCHOS")
     MAIN.SetFont("s8 cB4C9DB", "Segoe UI")
-    MAIN.AddText("x70 y49 w138 h18", "MIDNIGHT SNOW  •  FISCH COMPANION")
+    MAIN.AddText("x70 y49 w138 h18", "FROSTFALL EDITION")
     MAIN.AddText("x18 y88 w180 h18 c7895AE", "WORKSPACE")
 
     AddNav("Overview", 18, 116, "◈   Overview")
@@ -138,11 +138,11 @@ BuildOverviewPage() {
 
 BuildFishingPage() {
     PageText("Fishing", "x254 y88 w500 h34 s20 bold cFFFFFF", "Fishing")
-    PageText("Fishing", "x254 y124 w760 h22 cB4C9DB", "Fishing controls are laid out here; the vision/reel controller remains safely gated.")
+    PageText("Fishing", "x254 y124 w760 h22 cB4C9DB", "Frostfall snowfall is active. The V11 fishing engine remains gated until its official source file and reuse terms are confirmed.")
 
     PageText("Fishing", "x254 y170 w832 h140 Background142538", "")
     PageText("Fishing", "x274 y188 w790 h24 s12 bold cFFFFFF", "AUTO-FISH ENGINE")
-    PageText("Fishing", "x274 y224 w790 h60 cD9E9F5", "Not enabled in this build. The latest Asphalt Cake channel release is not verified as an AHK release, and a reliable reel controller needs a calibrated bar/fish detector for your resolution. A timed click loop would be unreliable and could lose fish, so FischOS does not fake one.")
+    PageText("Fishing", "x274 y224 w790 h60 cD9E9F5", "Not enabled in this build. The official Asphalt Cake V11 macro is a separate AHK project; its creator-provided source file and permission to adapt or redistribute it are not included here. FischOS will not fake a timed click loop.")
     PageButton("Fishing", 274, 278, 170, 28, "Start fishing", (*) => StartFishingGate(), true)
     PageButton("Fishing", 456, 278, 190, 28, "Open calibration notes", (*) => MsgBox("For a tested fishing engine, the next stage needs a clear screenshot of the live shake prompt and reel minigame at your Roblox window size, plus the official AHK release if you have it.", "Fishing calibration", "Iconi"))
 
@@ -686,7 +686,7 @@ GetCheckedMutations() {
 ; ----------------------------- FISHING GATE ---------------------------------
 
 StartFishingGate() {
-    MsgBox("The fishing/reel engine is not enabled in this starter build. The newest Asphalt Cake channel release I could verify is not confirmed to be an AHK script, and Fisch's reel bar needs a tested image-tracking profile for your exact resolution. FischOS will not pretend a timed click loop is a reliable fishing macro.", APP_NAME, "Icon!")
+    MsgBox("The V11 fishing engine is not bundled in this build. The exact creator-provided Asphalt Cake V11 AHK file and permission to adapt or redistribute it are still required. FischOS will not run an unverified copy or pretend a timed click loop is a reliable fishing macro.", APP_NAME, "Icon!")
 }
 
 ; ----------------------------- MIDNIGHT SNOW -------------------------------
