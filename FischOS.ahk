@@ -58,34 +58,32 @@ BuildGui() {
     MAIN.OnEvent("Close", (*) => QuitApp())
 
     ; Wide labelled sidebar and compact dashboard header, matching the supplied UI.
-    MAIN.AddText("x0 y0 w320 h960 Background0D0F13", "")
+    MAIN.AddText("x0 y0 w375 h960 Background0D0F13", "")
     MAIN.AddText("x0 y0 w1440 h168 Background090A0D", "")
     MAIN.AddText("x0 y167 w1440 h1 Background25282E", "")
-    MAIN.AddText("x319 y168 w1 h792 Background25282E", "")
+    MAIN.AddText("x374 y168 w1 h792 Background25282E", "")
 
     MAIN.SetFont("s10 bold cAEB5BE", "Segoe UI")
-    MAIN.AddText("x48 y31 w220 h28", "▣  FischOS")
+    MAIN.AddText("x126 y31 w220 h28", "▣  FischOS")
     MAIN.SetFont("s10 bold cAEB5BE", "Segoe UI")
     UI["HeaderTitle"] := MAIN.AddText("x490 y31 w460 h28 Center", "FISHING DASHBOARD")
     MAIN.SetFont("s9 bold cDDEAF2", "Segoe UI")
-    MAIN.AddText("x1280 y32 w110 h26 Right", APP_VERSION)
+    MAIN.AddText("x1240 y32 w110 h26 Right", APP_VERSION)
 
     MAIN.SetFont("s11 bold cF4F6F8", "Segoe UI")
-    MAIN.AddText("x50 y228 w220 h26", "FISCHOS")
+    MAIN.AddText("x122 y228 w220 h26", "FISCHOS")
 
     NAV_ITEMS := Map()
-    AddNav("Overview", 286, "⌂", "Home")
-    AddNav("Fishing", 358, "♧", "Fishing")
-    AddNav("Hunt Watch", 430, "◎", "Hunt")
-    AddNav("Appraise", 502, "✧", "Appraise")
-    AddNav("Duplicates", 574, "◇", "Dupes")
-    AddNav("Settings", 646, "⚙", "Settings")
-    AddNav("Logs", 718, "≡", "Log")
+    AddNav("Overview", 298, "⌂", "Home")
+    AddNav("Fishing", 376, "♧", "Fishing")
+    AddNav("Hunt Watch", 454, "◎", "Hunt")
+    AddNav("Appraise", 532, "✧", "Appraise")
+    AddNav("Duplicates", 610, "◇", "Dupes")
+    AddNav("Settings", 688, "⚙", "Settings")
+    AddNav("Logs", 766, "≡", "Log")
 
     UI["PageCrumb"] := MAIN.AddText("x410 y220 w600 h44 cF5F6F7", "Fishing")
     UI["PageCrumb"].SetFont("s24 bold", "Segoe UI")
-    UI["TopStatus"] := MAIN.AddText("x1010 y236 w340 h22 Right cA2A8B1", "LOCAL SAFE MODE")
-    UI["TopStatus"].SetFont("s9 bold", "Segoe UI")
 
     for pageName in ["Overview", "Fishing", "Hunt Watch", "Appraise", "Duplicates", "Settings", "Logs"]
         PAGES[pageName] := []
@@ -101,7 +99,7 @@ BuildGui() {
 
 AddNav(page, y, glyph, label) {
     global MAIN, NAV_ITEMS
-    row := MAIN.AddText("x36 y" y " w250 h50 Left 0x200 c8F969F Background0D0F13", glyph "     " label)
+    row := MAIN.AddText("x122 y" y " w225 h50 Left 0x200 c8F969F Background0D0F13", glyph "     " label)
     row.SetFont("s10", "Segoe UI Symbol")
     row.OnEvent("Click", (*) => ShowPage(page))
     NAV_ITEMS[page] := row
@@ -331,7 +329,6 @@ ShowPage(name) {
     }
     UI["PageCrumb"].Text := name
     UI["HeaderTitle"].Text := StrUpper(name) " DASHBOARD"
-    UI["TopStatus"].Text := name = "Fishing" ? "LOCAL SAFE MODE" : "LOCAL SAFE MODE  /  " StrUpper(name)
     CURRENT_PAGE := name
 }
 
