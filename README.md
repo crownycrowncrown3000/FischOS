@@ -1,16 +1,16 @@
-# FischOS v0.4.0 — Midnight Snow
+# FischOS v0.4.0 — Frostfall
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
-FischOS v0.4.0 replaces the Midnight Rain visual treatment with a cool midnight-snow theme: drifting snow particles on the download website and a lightweight animated snowfall overlay on the AutoHotkey window. The Fisch-shaped custom website cursor remains.
+FischOS v0.4.0 replaces the previous rainfall look with a winter/snow theme. The website uses the provided snow texture with a high-density animated snow canvas and a Fisch-shaped custom cursor. The desktop AHK window uses a lightweight click-through overlay of drifting snowflakes.
 
 ## What's new in v0.4.0
 
-- Replaced the website rain canvas with a drifting snow particle field.
-- Added a click-through snowfall layer to the desktop AHK window. It follows the FischOS window and pauses when the app is not focused or is minimized.
-- Updated the interface palette to icy blue, slate, and snow-white.
-- Kept the custom Fisch cursor on the website.
-- Added **Start Fishing** above **Start Appraise** on the Overview page.
+- Frostfall icy navy/blue palette across the desktop UI and download website.
+- Click-through desktop snowfall overlay with varied snowflake sizes, slow fall, and gentle drift. It pauses while minimized and is destroyed on exit.
+- Website snow texture based on the user's uploaded snow image, plus animated snow particles.
+- Fisch-shaped custom cursor with icy-blue glow on desktop pointers.
+- Start Fishing button remains above Start Appraise.
 
 ## Current features
 
@@ -55,17 +55,15 @@ Visit the [FischOS website](https://fischos.vercel.app/) or download [FischOS_St
 
 ## Fishing module status
 
-The **Start Fishing** button is included in the UI, but the actual Asphalt Cake V11 fishing module is not bundled or enabled yet. The official V11 source file and permission to adapt/redistribute it are still required. FischOS does not include IRUS or any unrelated third-party macro.
+The **Start Fishing** button is present, but the actual Asphalt Cake V11 fishing module is not bundled or enabled yet. The official V11 source and permission to adapt/redistribute are required before integrating third-party code. FischOS does not include IRUS or DeltaScriptBlox.
 
 - Official V11 page: https://www.asphaltcake.com/fisch/fisch-macro-v11
 - Creator GitHub: https://github.com/AsphaltCake
 
-FischOS is an independent project and is not affiliated with Asphalt Cake. This release does not contain Asphalt Cake's V11 code.
+FischOS is independent and is not affiliated with Asphalt Cake. The current release does not contain Asphalt Cake's V11 code.
 
-## Safety and limitations
+## Safety / limitations
 
-The appraisal assistant uses calibrated screen coordinates and OCR; it does not read Roblox memory, inject into the process, or invoke game remotes. OCR can misread text, and screen coordinates need recalibration after changing window position, resolution, or scaling. Duplicate swapping assumes adjacent, same-species fish and relies on manually entered inventory counts/grid spacing.
+The snow overlay is decorative and click-through; it follows the FischOS window, pauses when minimized, and is removed when the app exits. The appraisal assistant uses calibrated screen coordinates and OCR; it does not read Roblox memory, inject into the process, or invoke game remotes. OCR may misread text, and screen coordinates need recalibration after changing window position, resolution, or scaling. Duplicate swapping assumes adjacent, same-species fish and relies on manually entered inventory counts/grid spacing.
 
-The snowfall layer is visual only. It uses a transparent, click-through overlay, hides while FischOS is not the active window, and is destroyed on exit. The website animation observes `prefers-reduced-motion` and caps device-pixel ratio for performance.
-
-FischOS is experimental. Verify Roblox and game-specific rules before using automation.
+This is an experimental starter build. Verify the game and Roblox rules before using automation.
