@@ -119,16 +119,19 @@ BuildOverviewPage() {
     PageText("Overview", "x806 y186 w250 h20 cAEB3BA", "FISHING ENGINE")
     PageText("Overview", "x806 y215 w250 h34 s16 bold cF0B45A", "PROFILE REQUIRED")
 
-    PageButton("Overview", 254, 310, 150, 42, "▶  Start Appraise", (*) => StartAppraise(), true)
-    PageButton("Overview", 416, 310, 120, 42, "■  Stop", (*) => StopAppraise("Stopped by user"))
-    PageButton("Overview", 548, 310, 150, 42, "⚙  Configure", (*) => ShowPage("Appraise"))
+    ; The fishing button is shown prominently, but StartFishingGate() keeps it
+    ; safely gated until a tested reel-vision profile is implemented.
+    PageButton("Overview", 254, 298, 832, 38, "▶  Start Fishing", (*) => StartFishingGate(), true)
+    PageButton("Overview", 254, 350, 150, 42, "✧  Start Appraise", (*) => StartAppraise(), true)
+    PageButton("Overview", 416, 350, 120, 42, "■  Stop", (*) => StopAppraise("Stopped by user"))
+    PageButton("Overview", 548, 350, 150, 42, "⚙  Configure", (*) => ShowPage("Appraise"))
 
-    PageText("Overview", "x254 y384 w832 h116 Background2B2D31", "")
-    PageText("Overview", "x274 y400 w790 h24 s12 bold cFFFFFF", "CURRENT BUILD NOTES")
-    PageText("Overview", "x274 y432 w790 h54 cC8CBD0", "Auto Appraise uses calibrated screen coordinates and Windows OCR. Fishing/reel tracking is not enabled yet; it needs a tested screen profile for your Roblox resolution and current game UI. The app will not spam keys or click blindly.")
+    PageText("Overview", "x254 y414 w832 h112 Background2B2D31", "")
+    PageText("Overview", "x274 y430 w790 h24 s12 bold cFFFFFF", "CURRENT BUILD NOTES")
+    PageText("Overview", "x274 y462 w790 h54 cC8CBD0", "Auto Appraise uses calibrated screen coordinates and Windows OCR. Fishing/reel tracking is not enabled yet; it needs a tested screen profile for your Roblox resolution and current game UI. The app will not spam keys or click blindly.")
 
-    PageText("Overview", "x254 y526 w832 h24 s12 bold cFFFFFF", "QUICK CONTROLS")
-    PageText("Overview", "x254 y558 w832 h56 cAEB3BA", "P  Start / stop current macro     O  Reload app     M  Exit     F8  Emergency stop\nF5  Appraise button     F6  Confirm button     F7  First duplicate slot     F9/F10  OCR region corners")
+    PageText("Overview", "x254 y548 w832 h24 s12 bold cFFFFFF", "QUICK CONTROLS")
+    PageText("Overview", "x254 y580 w832 h56 cAEB3BA", "P  Start / stop current macro     O  Reload app     M  Exit     F8  Emergency stop\nF5  Appraise button     F6  Confirm button     F7  First duplicate slot     F9/F10  OCR region corners")
 }
 
 BuildFishingPage() {
