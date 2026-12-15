@@ -11,6 +11,7 @@ $bitmap = $null
 $graphics = $null
 $memory = $null
 $random = $null
+$exitCode = 0
 
 try {
     Add-Type -AssemblyName System.Drawing, System.Runtime.WindowsRuntime
@@ -48,13 +49,14 @@ try {
     $result = Await-WinRtResult ($engine.RecognizeAsync($softwareBitmap)) ([Windows.Media.Ocr.OcrResult])
     $recognized = (($result.Lines | ForEach-Object { $_.Text }) -join [Environment]::NewLine)
     [System.IO.File]::WriteAllText($OutputPath, $recognized, [System.Text.UTF8Encoding]::new($false))
-    exit 0
 } catch {
     try { [System.IO.File]::WriteAllText($OutputPath, ('OCR_ERROR: ' + $_.Exception.Message), [System.Text.UTF8Encoding]::new($false)) }
-    catch { Write-Error $_; exit 1 }
-    exit 0
+    catch { Write-Error $_; $exitCode = 1 }
+    if ($exitCode -eq 0) { $exitCode = 1 }
 } finally {
     foreach ($resource in @($random, $memory, $graphics, $bitmap)) {
         if ($null -ne $resource) { try { $resource.Dispose() } catch {} }
     }
 }
+
+exit $exitCode
