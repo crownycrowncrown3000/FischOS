@@ -12,7 +12,7 @@ SetTitleMatchMode 2
 CoordMode "Mouse", "Screen"
 
 global APP_NAME := "FischOS"
-global APP_VERSION := "v2.0.0"
+global APP_VERSION := "v2.0.1"
 global V11_PID := 0
 global V11_MACRO_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "MacroPath", "")
 global AHK_V1_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath", "")
@@ -57,35 +57,34 @@ BuildGui() {
     MAIN.SetFont("s10 cF1F2F4", "Segoe UI")
     MAIN.OnEvent("Close", (*) => QuitApp())
 
-    ; Minimal icon rail and quiet header, inspired by the supplied reference.
-    MAIN.AddText("x0 y0 w96 h930 Background0D0F13", "")
-    MAIN.AddText("x95 y0 w1 h930 Background262930", "")
-    MAIN.SetFont("s25 bold cEAF5FB", "Segoe UI Symbol")
-    MAIN.AddText("x22 y22 w52 h48 Center 0x200", "❄")
-    MAIN.SetFont("s7 bold c8B929D", "Segoe UI")
-    MAIN.AddText("x8 y70 w80 h16 Center", "F I S C H O S")
+    ; Wide labelled sidebar and compact dashboard header, matching the supplied UI.
+    MAIN.AddText("x0 y0 w320 h960 Background0D0F13", "")
+    MAIN.AddText("x0 y0 w1440 h168 Background090A0D", "")
+    MAIN.AddText("x0 y167 w1440 h1 Background25282E", "")
+    MAIN.AddText("x319 y168 w1 h792 Background25282E", "")
+
+    MAIN.SetFont("s10 bold cAEB5BE", "Segoe UI")
+    MAIN.AddText("x48 y31 w220 h28", "▣  FischOS")
+    MAIN.SetFont("s10 bold cAEB5BE", "Segoe UI")
+    UI["HeaderTitle"] := MAIN.AddText("x490 y31 w460 h28 Center", "FISHING DASHBOARD")
+    MAIN.SetFont("s9 bold cDDEAF2", "Segoe UI")
+    MAIN.AddText("x1280 y32 w110 h26 Right", APP_VERSION)
+
+    MAIN.SetFont("s11 bold cF4F6F8", "Segoe UI")
+    MAIN.AddText("x50 y228 w220 h26", "FISCHOS")
 
     NAV_ITEMS := Map()
-    AddNav("Overview", 108, "⌂", "HOME")
-    AddNav("Fishing", 184, "♧", "FISH")
-    AddNav("Hunt Watch", 260, "◎", "HUNT")
-    AddNav("Appraise", 336, "✧", "APP")
-    AddNav("Duplicates", 412, "◇", "DUPES")
-    AddNav("Settings", 488, "⚙", "SET")
-    AddNav("Logs", 564, "≡", "LOG")
+    AddNav("Overview", 286, "⌂", "Home")
+    AddNav("Fishing", 358, "♧", "Fishing")
+    AddNav("Hunt Watch", 430, "◎", "Hunt")
+    AddNav("Appraise", 502, "✧", "Appraise")
+    AddNav("Duplicates", 574, "◇", "Dupes")
+    AddNav("Settings", 646, "⚙", "Settings")
+    AddNav("Logs", 718, "≡", "Log")
 
-    MAIN.AddText("x128 y0 w1312 h58 Background090A0D", "")
-    MAIN.AddText("x128 y57 w1280 h1 Background25282E", "")
-    MAIN.SetFont("s8 bold c8D949E", "Segoe UI")
-    MAIN.AddText("x146 y18 w340 h18", "FISCHOS  /  CONTROL CENTER")
-    MAIN.SetFont("s9 cA4AAB4", "Segoe UI")
-    MAIN.AddText("x1060 y17 w190 h20 Right", "●  LOCAL SAFE MODE")
-    MAIN.SetFont("s8 bold cDDEAF2", "Segoe UI")
-    MAIN.AddText("x1260 y17 w130 h20 Right", APP_VERSION)
-
-    UI["PageCrumb"] := MAIN.AddText("x146 y76 w700 h42 cF5F6F7", "Fishing")
+    UI["PageCrumb"] := MAIN.AddText("x410 y220 w600 h44 cF5F6F7", "Fishing")
     UI["PageCrumb"].SetFont("s24 bold", "Segoe UI")
-    UI["TopStatus"] := MAIN.AddText("x1010 y86 w380 h22 Right c9CA2AC", "SCREEN-ONLY WORKFLOWS")
+    UI["TopStatus"] := MAIN.AddText("x1010 y236 w340 h22 Right cA2A8B1", "LOCAL SAFE MODE")
     UI["TopStatus"].SetFont("s9 bold", "Segoe UI")
 
     for pageName in ["Overview", "Fishing", "Hunt Watch", "Appraise", "Duplicates", "Settings", "Logs"]
@@ -102,17 +101,25 @@ BuildGui() {
 
 AddNav(page, y, glyph, label) {
     global MAIN, NAV_ITEMS
-    icon := MAIN.AddText("x17 y" y " w62 h52 Center 0x200 c8F969F Background0D0F13", glyph)
-    icon.SetFont("s22", "Segoe UI Symbol")
-    caption := MAIN.AddText("x8 y" (y + 49) " w80 h15 Center c7F8792", label)
-    caption.SetFont("s7 bold", "Segoe UI")
-    icon.OnEvent("Click", (*) => ShowPage(page))
-    caption.OnEvent("Click", (*) => ShowPage(page))
-    NAV_ITEMS[page] := [icon, caption]
+    row := MAIN.AddText("x36 y" y " w250 h50 Left 0x200 c8F969F Background0D0F13", glyph "     " label)
+    row.SetFont("s10", "Segoe UI Symbol")
+    row.OnEvent("Click", (*) => ShowPage(page))
+    NAV_ITEMS[page] := row
 }
 
 PageAdd(page, kind, options, value := "") {
     global MAIN, PAGES
+    ; Map page content into the wider sidebar layout.
+    ; X positions/widths use 0.727 scaling; Y positions/heights use 0.78.
+    if RegExMatch(options, "\bx(-?\d+)\b", &xMatch)
+        options := RegExReplace(options, "\bx-?\d+\b", "x" (410 + Round((Integer(xMatch[1]) - 146) * 0.727)), , 1)
+    if RegExMatch(options, "\by(-?\d+)\b", &yMatch)
+        options := RegExReplace(options, "\by-?\d+\b", "y" (300 + Round((Integer(yMatch[1]) - 145) * 0.78)), , 1)
+    if RegExMatch(options, "\bw(-?\d+)\b", &wMatch)
+        options := RegExReplace(options, "\bw-?\d+\b", "w" Round(Integer(wMatch[1]) * 0.727), , 1)
+    if RegExMatch(options, "\bh(-?\d+)\b", &hMatch)
+        options := RegExReplace(options, "\bh-?\d+\b", "h" Round(Integer(hMatch[1]) * 0.78), , 1)
+
     ; Font size and weight are SetFont() options, not Gui.Add() options.
     fontOptions := ""
     if RegExMatch(options, "s\d+", &fontSize) {
@@ -123,6 +130,11 @@ PageAdd(page, kind, options, value := "") {
         fontOptions .= "bold "
         options := RegExReplace(options, "\bbold\b")
     }
+
+    ; AutoHotkey v2 CheckBox controls do not support BackgroundTrans.
+    if (StrLower(kind) = "checkbox")
+        options := RegExReplace(options, "\s*BackgroundTrans\b")
+
     ; Gui.ListBox needs an Array at creation; its row count is tracked by LOG_LINES.
     if (StrLower(kind) = "listbox" && !IsObject(value))
         value := []
@@ -175,49 +187,23 @@ BuildOverviewPage() {
 
 BuildFishingPage() {
     global UI
-    PageText("Fishing", "x146 y145 w700 h24 s11 bold cF2F4F6", "STATUS")
-    PageText("Fishing", "x966 y145 w430 h24 s11 bold cF2F4F6", "STATISTICS")
-    Panel("Fishing", 146, 180, 790, 292)
-    Panel("Fishing", 954, 180, 444, 292)
+    ; Three compact status cards, one primary action, and the note panel from the reference.
+    Panel("Fishing", 146, 171, 389, 205)
+    Panel("Fishing", 550, 171, 389, 205)
+    Panel("Fishing", 953, 171, 389, 205)
 
-    ; Live status rows: values are local process/configuration state, not game telemetry.
-    PageText("Fishing", "x174 y204 w300 h26 cB9C0C9", "Engine")
-    UI["FishingEngine"] := PageText("Fishing", "x490 y204 w410 h26 Right s11 bold cF4F6F8", "IDLE")
-    PageText("Fishing", "x174 y267 w300 h26 cB9C0C9", "Macro file")
-    UI["MacroValue"] := PageText("Fishing", "x490 y267 w410 h26 Right cF4F6F8", "Not selected")
-    PageText("Fishing", "x174 y330 w300 h26 cB9C0C9", "Interpreter")
-    UI["InterpreterValue"] := PageText("Fishing", "x490 y330 w410 h26 Right cF4F6F8", "Not selected")
-    PageText("Fishing", "x174 y393 w300 h26 cB9C0C9", "Input")
-    UI["InputValue"] := PageText("Fishing", "x490 y393 w410 h26 Right cF4F6F8", "FischOS hotkeys ready")
-    for y in [245, 308, 371, 434]
-        PageText("Fishing", "x170 y" y " w742 h1 Background252930", "")
+    PageText("Fishing", "x172 y195 w335 h22 s9 bold cA2A8B1", "ENGINE")
+    UI["FishingEngine"] := PageText("Fishing", "x172 y228 w335 h42 s17 bold cF4F6F8", "IDLE")
 
-    PageText("Fishing", "x980 y204 w260 h26 cB9C0C9", "Active modules")
-    UI["ActiveValue"] := PageText("Fishing", "x1240 y204 w130 h26 Right s11 bold cF4F6F8", "0 / 3")
-    PageText("Fishing", "x980 y267 w260 h26 cB9C0C9", "Calibration sets")
-    UI["CalibrationValue"] := PageText("Fishing", "x1240 y267 w130 h26 Right s11 bold cF4F6F8", "0 / 5")
-    PageText("Fishing", "x980 y330 w260 h26 cB9C0C9", "Activity entries")
-    UI["EventValue"] := PageText("Fishing", "x1240 y330 w130 h26 Right s11 bold cF4F6F8", "0")
-    PageText("Fishing", "x980 y393 w260 h26 cB9C0C9", "Latest activity")
-    UI["LastEvent"] := PageText("Fishing", "x980 y421 w390 h32 Right cA2A8B1", "No events yet")
-    for y in [245, 308, 371]
-        PageText("Fishing", "x978 y" y " w396 h1 Background252930", "")
+    PageText("Fishing", "x576 y195 w335 h22 s9 bold cA2A8B1", "ACTIVE MODULES")
+    UI["ActiveValue"] := PageText("Fishing", "x576 y228 w335 h42 s17 bold cF4F6F8", "0 / 3")
 
-    PageText("Fishing", "x146 y512 w700 h24 s11 bold cF2F4F6", "CONFIGURATION")
-    Panel("Fishing", 146, 548, 1252, 232)
-    PageText("Fishing", "x174 y574 w260 h24 cB9C0C9", "V11 macro")
-    PageText("Fishing", "x435 y574 w650 h24 cF1F3F5", "Choose the original Asphalt Cake V11 script when you start.")
-    PageButton("Fishing", 1150, 566, 218, 38, "CHANGE FILES", (*) => ResetV11Paths())
-    PageText("Fishing", "x174 y632 w260 h24 cB9C0C9", "AutoHotkey interpreter")
-    PageText("Fishing", "x435 y632 w650 h24 cA2A8B1", "V11 requires AutoHotkey v1. FischOS itself requires v2.")
-    PageButton("Fishing", 1150, 624, 218, 38, "OPEN SETTINGS", (*) => ShowPage("Settings"))
-    PageText("Fishing", "x174 y690 w260 h24 cB9C0C9", "Saved preferences")
-    PageText("Fishing", "x435 y690 w700 h40 cA2A8B1", "Graphics and camera preferences are stored locally for reference; this build does not apply them to Roblox.")
-    PageButton("Fishing", 1150, 682, 218, 38, "EDIT PREFERENCES", (*) => ShowPage("Settings"))
-    PageButton("Fishing", 146, 812, 210, 44, "START FISHING", (*) => StartFishingGate(), true)
-    PageButton("Fishing", 370, 812, 170, 44, "STOP V11", (*) => StopV11())
-    PageButton("Fishing", 554, 812, 170, 44, "STOP ALL", (*) => StopAllModules())
-    PageText("Fishing", "x760 y822 w630 h24 Right c8E959F", "V11 keeps its original P / O / M controls.")
+    PageText("Fishing", "x979 y195 w335 h22 s9 bold cA2A8B1", "CALIBRATIONS")
+    UI["CalibrationValue"] := PageText("Fishing", "x979 y228 w335 h42 s17 bold cF4F6F8", "0 / 5")
+
+    PageButton("Fishing", 146, 401, 1252, 123, "START FISHING", (*) => StartFishingGate(), true)
+    Panel("Fishing", 146, 545, 1252, 192)
+    PageText("Fishing", "x172 y570 w1150 h110 cA2A8B1", "Status reflects local process state. FischOS does not invent catch counts or success rates. Start Fishing launches the original V11 macro you select on this PC; the creator's source is not bundled.")
 }
 
 BuildHuntWatchPage() {
@@ -339,12 +325,13 @@ ShowPage(name) {
             control.Visible := isActive
         if NAV_ITEMS.Has(pageName) {
             nav := NAV_ITEMS[pageName]
-            nav[1].Opt(isActive ? "Background252A32 cF4F7FA" : "Background0D0F13 c8F969F")
-            nav[2].Opt(isActive ? "cEAF1F6" : "c7F8792")
+            nav.Opt(isActive ? "Background252A32 cF4F7FA" : "Background0D0F13 c8F969F")
+            nav.SetFont(isActive ? "s10 bold" : "s10", "Segoe UI Symbol")
         }
     }
     UI["PageCrumb"].Text := name
-    UI["TopStatus"].Text := name = "Fishing" ? "LOCAL ENGINE STATUS" : "FISCHOS  /  " StrUpper(name)
+    UI["HeaderTitle"].Text := StrUpper(name) " DASHBOARD"
+    UI["TopStatus"].Text := name = "Fishing" ? "LOCAL SAFE MODE" : "LOCAL SAFE MODE  /  " StrUpper(name)
     CURRENT_PAGE := name
 }
 
@@ -1106,13 +1093,8 @@ UpdateDashboard() {
 
     engineState := v11Running ? "RUNNING" : "IDLE"
     UI["FishingEngine"].Text := engineState
-    UI["MacroValue"].Text := PathLeaf(V11_MACRO_PATH)
-    UI["InterpreterValue"].Text := PathLeaf(AHK_V1_PATH)
-    UI["InputValue"].Text := v11Running ? "P / O / M RESERVED FOR V11" : (IS_APPRAISING ? "APPRAISE INPUT ACTIVE" : "FISCHOS HOTKEYS READY")
     UI["ActiveValue"].Text := active " / 3"
     UI["CalibrationValue"].Text := calibration " / 5"
-    UI["EventValue"].Text := LOG_LINES.Length
-    UI["LastEvent"].Text := LOG_LINES.Length ? SubStr(LOG_LINES[LOG_LINES.Length], 1, 62) : "No events yet"
     UI["Status"].Text := IS_APPRAISING ? "APPRAISING" : (HUNT_ACTIVE ? "HUNT WATCH ACTIVE" : (v11Running ? "V11 RUNNING" : "IDLE"))
     UI["OverviewHunt"].Text := HUNT_ACTIVE ? "HUNT WATCH  /  ACTIVE" : "HUNT WATCH  /  IDLE"
     UI["OverviewV11"].Text := v11Running ? "V11  /  RUNNING" : "V11  /  IDLE"

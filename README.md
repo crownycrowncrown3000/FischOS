@@ -1,8 +1,15 @@
-# FischOS Control Center — v2.0.0
+# FischOS Control Center — v2.0.1
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
 FischOS v2.0.0 is a major desktop redesign based on the supplied dark dashboard reference. It keeps the existing local modules while replacing the old Frostfall desktop shell with a clean, near-black interface, a narrow icon rail, live local status panels, and compact configuration pages.
+
+## What's new in v2.0.1
+
+- Fixed the startup crash caused by passing `BackgroundTrans` to AutoHotkey v2 CheckBox controls. The page builder now strips that unsupported option for CheckBoxes only.
+- Reworked the desktop shell to match the compact screenshot: labelled left navigation, dashboard header/version, three local status cards, a wide Start Fishing action, and a supporting note panel.
+- Repositioned the other six pages into the same main-content area so their controls remain reachable with the wider sidebar.
+- Kept the seven modules, 41 mutation options, OCR tools, settings, launcher and Activity Log behavior intact.
 
 ## What's new in v2.0.0
 
