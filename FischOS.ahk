@@ -12,7 +12,7 @@ SetTitleMatchMode 2
 CoordMode "Mouse", "Screen"
 
 global APP_NAME := "FischOS"
-global APP_VERSION := "v2.0.1"
+global APP_VERSION := "v2.0.2"
 global V11_PID := 0
 global V11_MACRO_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "MacroPath", "")
 global AHK_V1_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath", "")
@@ -46,7 +46,7 @@ RegisterHotkeys()
 Log("FischOS started. Safe mode is on.")
 MAIN.Show("w1440 h960")
 ShowPage("Fishing")
-; The reference redesign uses a clean, still surface; snowfall remains available as an optional future visual.
+CreateSnowOverlay()
 
 ; ----------------------------- GUI ------------------------------------------
 
@@ -64,14 +64,14 @@ BuildGui() {
     MAIN.AddText("x374 y168 w1 h792 Background25282E", "")
 
     MAIN.SetFont("s10 bold cAEB5BE", "Segoe UI")
-    MAIN.AddText("x126 y31 w220 h28", "▣  FischOS")
+    MAIN.AddText("x126 y31 w220 h28 BackgroundTrans", "▣  FischOS")
     MAIN.SetFont("s10 bold cAEB5BE", "Segoe UI")
-    UI["HeaderTitle"] := MAIN.AddText("x490 y31 w460 h28 Center", "FISHING DASHBOARD")
+    UI["HeaderTitle"] := MAIN.AddText("x490 y31 w460 h28 Center BackgroundTrans", "FISHING DASHBOARD")
     MAIN.SetFont("s9 bold cDDEAF2", "Segoe UI")
-    MAIN.AddText("x1240 y32 w110 h26 Right", APP_VERSION)
+    MAIN.AddText("x1240 y32 w110 h26 Right BackgroundTrans", APP_VERSION)
 
     MAIN.SetFont("s11 bold cF4F6F8", "Segoe UI")
-    MAIN.AddText("x122 y228 w220 h26", "FISCHOS")
+    MAIN.AddText("x122 y228 w220 h26 BackgroundTrans", "FISCHOS")
 
     NAV_ITEMS := Map()
     AddNav("Overview", 298, "⌂", "Home")
@@ -82,7 +82,7 @@ BuildGui() {
     AddNav("Settings", 688, "⚙", "Settings")
     AddNav("Logs", 766, "≡", "Log")
 
-    UI["PageCrumb"] := MAIN.AddText("x410 y220 w600 h44 cF5F6F7", "Fishing")
+    UI["PageCrumb"] := MAIN.AddText("x410 y220 w600 h44 cF5F6F7 BackgroundTrans", "Fishing")
     UI["PageCrumb"].SetFont("s24 bold", "Segoe UI")
 
     for pageName in ["Overview", "Fishing", "Hunt Watch", "Appraise", "Duplicates", "Settings", "Logs"]
@@ -108,15 +108,14 @@ AddNav(page, y, glyph, label) {
 PageAdd(page, kind, options, value := "") {
     global MAIN, PAGES
     ; Map page content into the wider sidebar layout.
-    ; X positions/widths use 0.727 scaling; Y positions/heights use 0.78.
+    ; X positions/widths and Y positions use the dashboard layout scaling.
     if RegExMatch(options, "\bx(-?\d+)\b", &xMatch)
         options := RegExReplace(options, "\bx-?\d+\b", "x" (410 + Round((Integer(xMatch[1]) - 146) * 0.727)), , 1)
     if RegExMatch(options, "\by(-?\d+)\b", &yMatch)
         options := RegExReplace(options, "\by-?\d+\b", "y" (300 + Round((Integer(yMatch[1]) - 145) * 0.78)), , 1)
     if RegExMatch(options, "\bw(-?\d+)\b", &wMatch)
         options := RegExReplace(options, "\bw-?\d+\b", "w" Round(Integer(wMatch[1]) * 0.727), , 1)
-    if RegExMatch(options, "\bh(-?\d+)\b", &hMatch)
-        options := RegExReplace(options, "\bh-?\d+\b", "h" Round(Integer(hMatch[1]) * 0.78), , 1)
+    ; Keep control heights at their designed size so labels and checkboxes are not clipped.
 
     ; Font size and weight are SetFont() options, not Gui.Add() options.
     fontOptions := ""
@@ -128,6 +127,10 @@ PageAdd(page, kind, options, value := "") {
         fontOptions .= "bold "
         options := RegExReplace(options, "\bbold\b")
     }
+
+    ; Text labels sit directly on their parent panels instead of painting opaque strips.
+    if (StrLower(kind) = "text" && !RegExMatch(options, "\bBackground(?:Trans|\w+)\b"))
+        options .= " BackgroundTrans"
 
     ; AutoHotkey v2 CheckBox controls do not support BackgroundTrans.
     if (StrLower(kind) = "checkbox")
@@ -232,9 +235,9 @@ BuildAppraisePage() {
     PageText("Appraise", "x146 y178 w1180 h22 cA2A8B1", "Choose outcomes to keep. The appraiser stops when OCR fails, the fish name mismatches, or a target is found.")
     Panel("Appraise", 146, 218, 610, 590)
     Panel("Appraise", 774, 218, 624, 590)
-    UI["AppraisePass"] := PageCheck("Appraise", "x174 y242 w270 h24 cF1F3F5 BackgroundTrans", "I own Appraise Anywhere")
-    UI["KeepShiny"] := PageCheck("Appraise", "x470 y242 w120 h24 cF1F3F5 BackgroundTrans", "Keep Shiny")
-    UI["KeepSparkling"] := PageCheck("Appraise", "x174 y282 w190 h24 cF1F3F5 BackgroundTrans", "Keep Sparkling")
+    UI["AppraisePass"] := PageCheck("Appraise", "x174 y242 w270 h24 cF1F3F5", "I own Appraise Anywhere")
+    UI["KeepShiny"] := PageCheck("Appraise", "x470 y242 w120 h24 cF1F3F5", "Keep Shiny")
+    UI["KeepSparkling"] := PageCheck("Appraise", "x174 y282 w190 h24 cF1F3F5", "Keep Sparkling")
     PageText("Appraise", "x174 y326 w530 h22 s10 bold cA2A8B1", "MUTATIONS  /  41 OPTIONS")
     UI["MutationList"] := PageAdd("Appraise", "ListView", "x174 y360 w554 h410 Checked -Multi Background1A1D23 cF1F3F5", ["Keep mutation", "Base chance"])
     UI["MutationList"].ModifyCol(1, 360)
@@ -247,7 +250,7 @@ BuildAppraisePage() {
     UI["FishName"] := PageEdit("Appraise", "x802 y316 w560 h34 Background1A1D23 cF4F6F8", "")
     PageText("Appraise", "x802 y372 w520 h18 cA2A8B1", "Wait after each appraisal (milliseconds)")
     UI["WaitMs"] := PageEdit("Appraise", "x802 y396 w150 h34 Background1A1D23 cF4F6F8", "2200")
-    UI["UseConfirm"] := PageCheck("Appraise", "x802 y452 w380 h24 cF1F3F5 BackgroundTrans", "Click confirmation button")
+    UI["UseConfirm"] := PageCheck("Appraise", "x802 y452 w380 h24 cF1F3F5", "Click confirmation button")
     PageText("Appraise", "x802 y492 w550 h46 cA2A8B1", "Requires F5/F6 calibration and a readable F9/F10 OCR region. OCR can still misread text.")
     PageButton("Appraise", 802, 568, 260, 42, "START AUTO APPRAISE", (*) => StartAppraise(), true)
     PageButton("Appraise", 1080, 568, 260, 42, "STOP APPRAISE", (*) => StopAppraise("Stopped by user"))
@@ -259,7 +262,7 @@ BuildDuplicatesPage() {
     PageText("Duplicates", "x146 y145 w1000 h24 s11 bold cF2F4F6", "DUPLICATE PROTECTION")
     PageText("Duplicates", "x146 y178 w1180 h22 cA2A8B1", "Optional inventory navigation for repeated fish. Keep this disabled unless your inventory layout is calibrated.")
     Panel("Duplicates", 146, 218, 1252, 320)
-    UI["SwapEnabled"] := PageCheck("Duplicates", "x174 y250 w1120 h26 cF1F3F5 BackgroundTrans", "Skip fish with unwanted Shiny / Sparkling and move to another verified duplicate")
+    UI["SwapEnabled"] := PageCheck("Duplicates", "x174 y250 w1120 h26 cF1F3F5", "Skip fish with unwanted Shiny / Sparkling and move to another verified duplicate")
     PageText("Duplicates", "x174 y306 w250 h18 cA2A8B1", "Minimum copies before swapping")
     UI["MinCopies"] := PageEdit("Duplicates", "x174 y332 w140 h34 Background1A1D23 cF4F6F8", "6")
     PageText("Duplicates", "x370 y306 w250 h18 cA2A8B1", "Your identical fish count")
@@ -281,11 +284,11 @@ BuildSettingsPage() {
     PageText("Settings", "x146 y145 w1100 h24 s11 bold cF2F4F6", "PREFERENCES, CALIBRATION & HOTKEYS")
     Panel("Settings", 146, 190, 1252, 200)
     PageText("Settings", "x174 y214 w1100 h22 s10 bold cA2A8B1", "SAVED FISHING PREFERENCES  /  REFERENCE ONLY")
-    UI["LowerGraphics"] := PageCheck("Settings", "x174 y258 w260 h26 cF1F3F5 BackgroundTrans", "Lower graphics")
-    UI["CameraMode"] := PageCheck("Settings", "x450 y258 w220 h26 cF1F3F5 BackgroundTrans", "Camera mode")
-    UI["Zoom"] := PageCheck("Settings", "x690 y258 w220 h26 cF1F3F5 BackgroundTrans", "Zoom camera in")
-    UI["LookDown"] := PageCheck("Settings", "x174 y308 w260 h26 cF1F3F5 BackgroundTrans", "Look camera down")
-    UI["Blur"] := PageCheck("Settings", "x450 y308 w220 h26 cF1F3F5 BackgroundTrans", "Blur camera")
+    UI["LowerGraphics"] := PageCheck("Settings", "x174 y258 w260 h26 cF1F3F5", "Lower graphics")
+    UI["CameraMode"] := PageCheck("Settings", "x450 y258 w220 h26 cF1F3F5", "Camera mode")
+    UI["Zoom"] := PageCheck("Settings", "x690 y258 w220 h26 cF1F3F5", "Zoom camera in")
+    UI["LookDown"] := PageCheck("Settings", "x174 y308 w260 h26 cF1F3F5", "Look camera down")
+    UI["Blur"] := PageCheck("Settings", "x450 y308 w220 h26 cF1F3F5", "Blur camera")
     PageText("Settings", "x760 y306 w600 h32 cA2A8B1", "These values are saved in FischOS.ini only; they are not applied to Roblox.")
     Panel("Settings", 146, 420, 1252, 230)
     PageText("Settings", "x174 y444 w1100 h22 s10 bold cA2A8B1", "SCREEN CALIBRATION")
@@ -996,12 +999,17 @@ CreateSnowOverlay() {
     SNOW_GUI.MarginX := 0
     SNOW_GUI.MarginY := 0
 
+    try MAIN.GetPos(&wx, &wy, &ww, &wh)
+    catch {
+        ww := 1440, wh := 960
+    }
+
     Loop 44 {
         size := Random(9, 17)
         shade := Mod(A_Index, 4) = 0 ? "A8DFFF" : "EEF8FF"
         SNOW_GUI.SetFont("s" size " c" shade " norm", "Segoe UI Symbol")
-        x := Random(0, 1080)
-        y := Random(0, 720)
+        x := Random(0, Max(1, ww - 24))
+        y := Random(0, Max(1, wh - 24))
         glyph := Mod(A_Index, 7) = 0 ? "❅" : (Mod(A_Index, 5) = 0 ? "✧" : "❄")
         control := SNOW_GUI.AddText("x" x " y" y " w22 h22 Center BackgroundTrans", glyph)
         SNOW_FLAKES.Push(Map(
