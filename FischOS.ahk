@@ -2,12 +2,10 @@
 #SingleInstance Force
 #Warn
 
-; FischOS - original, screen-only Fisch assistant.
-; This build includes the Discord-inspired UI, settings/profile persistence,
-; hotkeys and a calibrated OCR-based appraisal assistant.  The fishing/reel
-; controller is deliberately gated: it needs a verified per-resolution reel
-; profile and the official Asphalt Cake V11 AHK file and permission to adapt or
-; redistribute it are not included in this build.  No game memory, injection, or remote calls are used.
+; FischOS - screen-based Fisch companion.
+; The app provides settings, calibration, OCR tools and local alerts. Fishing
+; launches a user-supplied Asphalt Cake V11 script as a separate process; its
+; source is not bundled or modified. No game memory, injection or remote calls.
 
 SendMode "Input"
 SetTitleMatchMode 2
@@ -603,10 +601,8 @@ ReadOcrAt(x1, y1, x2, y2) {
     global OCR_PS1, OCR_OUT
     x := Min(x1, x2), y := Min(y1, y2)
     w := Abs(x2 - x1), h := Abs(y2 - y1)
-    if x < 0 || y < 0 || x + w > A_ScreenWidth || y + h > A_ScreenHeight
-        return "OCR_ERROR: region is outside the screen."
-    if w < 80 || h < 35
-        return "OCR_ERROR: region is too small."
+    if !IsScreenRegion(x1, y1, x2, y2)
+        return "OCR_ERROR: region is outside one monitor or too small."
     if !EnsureOcrScript()
         return "OCR_ERROR: FischOS_OCR.ps1 is missing. Keep it beside FischOS.ahk."
 
@@ -636,14 +632,25 @@ EnsureOcrScript() {
 }
 
 IsScreenPoint(x, y) {
-    return x >= 0 && y >= 0 && x < A_ScreenWidth && y < A_ScreenHeight
+    Loop MonitorGetCount() {
+        MonitorGet(A_Index, &left, &top, &right, &bottom)
+        if x >= left && x < right && y >= top && y < bottom
+            return true
+    }
+    return false
 }
 
 IsScreenRegion(x1, y1, x2, y2, minWidth := 80, minHeight := 35) {
     x := Min(x1, x2), y := Min(y1, y2)
     w := Abs(x2 - x1), h := Abs(y2 - y1)
-    return x >= 0 && y >= 0 && x + w <= A_ScreenWidth && y + h <= A_ScreenHeight
-        && w >= minWidth && h >= minHeight
+    if w < minWidth || h < minHeight
+        return false
+    Loop MonitorGetCount() {
+        MonitorGet(A_Index, &left, &top, &right, &bottom)
+        if x >= left && y >= top && x + w <= right && y + h <= bottom
+            return true
+    }
+    return false
 }
 QuoteArg(value) {
     return '"' StrReplace(value, '"', '""') '"'
