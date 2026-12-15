@@ -1,21 +1,41 @@
-param([int]$X,[int]$Y,[int]$W,[int]$H,[string]$OutputPath)
+param(
+    [int]$X,
+    [int]$Y,
+    [ValidateRange(80, 16384)][int]$W,
+    [ValidateRange(35, 16384)][int]$H,
+    [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$OutputPath
+)
+
 $ErrorActionPreference = 'Stop'
+$bitmap = $null
+$graphics = $null
+$memory = $null
+$random = $null
+
 try {
     Add-Type -AssemblyName System.Drawing, System.Runtime.WindowsRuntime
     $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
     $null = [Windows.Media.Ocr.OcrResult, Windows.Foundation, ContentType = WindowsRuntime]
-    $null = [Windows.Foundation.IAsyncOperation`1, Windows.Foundation, ContentType = WindowsRuntime]
     $null = [Windows.Graphics.Imaging.SoftwareBitmap, Windows.Foundation, ContentType = WindowsRuntime]
     $null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Foundation, ContentType = WindowsRuntime]
-    $getAwaiter = [WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
-        $_.Name -eq 'GetAwaiter' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
-    } | Select-Object -First 1
-    function AwaitResult($AsyncTask, $ResultType) {
-        $awaiter = $script:getAwaiter.MakeGenericMethod($ResultType).Invoke($null, @($AsyncTask))
-        return $awaiter.GetResult()
+
+    $script:asTask = [System.WindowsRuntimeSystemExtensions]::GetMethods() |
+        Where-Object {
+            $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and
+            $_.GetParameters().Count -eq 1 -and
+            $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+        } | Select-Object -First 1
+    if ($null -eq $script:asTask) { throw 'Could not initialize the Windows Runtime async bridge.' }
+
+    function Await-WinRtResult {
+        param([Parameter(Mandatory = $true)]$Operation, [Parameter(Mandatory = $true)][Type]$ResultType)
+        $method = $script:asTask.MakeGenericMethod($ResultType)
+        $task = $method.Invoke($null, @($Operation))
+        return $task.GetAwaiter().GetResult()
     }
+
     $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
-    if ($null -eq $engine) { throw 'No Windows OCR language is installed.' }
+    if ($null -eq $engine) { throw 'No Windows OCR language is installed for the current user.' }
     $bitmap = [System.Drawing.Bitmap]::new($W, $H)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     $graphics.CopyFromScreen($X, $Y, 0, 0, [System.Drawing.Size]::new($W, $H))
@@ -23,12 +43,18 @@ try {
     $bitmap.Save($memory, [System.Drawing.Imaging.ImageFormat]::Bmp)
     $memory.Position = 0
     $random = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($memory)
-    $decoder = AwaitResult ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
-    $softwareBitmap = AwaitResult ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-    $result = AwaitResult ($engine.RecognizeAsync($softwareBitmap)) ([Windows.Media.Ocr.OcrResult])
-    $recognized = (($result.Lines | ForEach-Object { $_.Text }) -join "`n")
-    Set-Content -LiteralPath $OutputPath -Value $recognized -Encoding UTF8
-    $graphics.Dispose(); $bitmap.Dispose(); $memory.Dispose(); $random.Dispose()
+    $decoder = Await-WinRtResult ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
+    $softwareBitmap = Await-WinRtResult ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+    $result = Await-WinRtResult ($engine.RecognizeAsync($softwareBitmap)) ([Windows.Media.Ocr.OcrResult])
+    $recognized = (($result.Lines | ForEach-Object { $_.Text }) -join [Environment]::NewLine)
+    [System.IO.File]::WriteAllText($OutputPath, $recognized, [System.Text.UTF8Encoding]::new($false))
+    exit 0
 } catch {
-    Set-Content -LiteralPath $OutputPath -Value ('OCR_ERROR: ' + $_.Exception.Message) -Encoding UTF8
+    try { [System.IO.File]::WriteAllText($OutputPath, ('OCR_ERROR: ' + $_.Exception.Message), [System.Text.UTF8Encoding]::new($false)) }
+    catch { Write-Error $_; exit 1 }
+    exit 0
+} finally {
+    foreach ($resource in @($random, $memory, $graphics, $bitmap)) {
+        if ($null -ne $resource) { try { $resource.Dispose() } catch {} }
+    }
 }
