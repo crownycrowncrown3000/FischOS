@@ -79,7 +79,7 @@ BuildGui() {
     MAIN.AddText("x224 y0 w896 h64 Background1A3045", "")
     MAIN.SetFont("s9 cB4C9DB", "Segoe UI")
     MAIN.AddText("x250 y22 w460 h20", "FISCH  /  AUTOMATION WORKSPACE")
-    MAIN.AddText("x930 y22 w165 h20 Right", "v1.0.0  •  FROSTFALL")
+    MAIN.AddText("x930 y22 w165 h20 Right", "v1.0.1  •  FROSTFALL")
 
     for pageName in ["Overview", "Fishing", "Hunt Watch", "Appraise", "Duplicates", "Settings", "Logs"]
         PAGES[pageName] := []
