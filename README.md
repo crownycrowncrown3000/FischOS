@@ -1,8 +1,18 @@
-# FischOS Control Center — v2.0.2
+# FischOS Control Center — v2.0.3
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
-FischOS v2.0.2 is a stability and layout polish release for the dark dashboard. Every page now uses transparent text labels over its parent panels, full-height controls to prevent clipping, and the restored click-through desktop snowfall overlay.
+FischOS v2.0.3 updates Auto Appraise to the 67 mutations marked appraisable in the December 4, 2026 cross-checked mutation table. It keeps published per-appraisal rates where available and shows `—` where no rate is published.
+
+## What's new in v2.0.3
+
+- Expanded Auto Appraise from 41 to **67 wiki-confirmed appraisable mutations**, including limited/event mutations.
+- Sorted targets by their listed value multiplier and renamed the rate column to **Appraisal rate**.
+- Kept exact published per-appraisal percentages for the 41 rows with listed rates; the other 26 show `—` rather than a guessed probability.
+- Kept Shiny and Sparkling as separate attribute options; they are not mutation rows and are not removed by appraisal.
+- Added a reminder that limited/event appraisal targets may be time/season dependent.
+
+Sources: [Fisch mutation table (67 confirmed appraisable)](https://robloxguides.org/fisch-mutations.html) and [Rowikis appraisal-rate table (41 per-appraisal rates)](https://rowikis.com/fisch/mutations/).
 
 ## What's new in v2.0.2
 
@@ -31,7 +41,7 @@ FischOS v2.0.2 is a stability and layout polish release for the dark dashboard. 
 
 - **Fishing:** launches a user-supplied copy of Asphalt Cake's original V11 macro as a separate AutoHotkey v1 process.
 - **Hunt Watch:** scans a selected on-screen region for comma-separated keywords and raises local sound/desktop alerts. It sends no game inputs.
-- **Auto Appraise:** mutation targets, Keep Shiny / Keep Sparkling, optional confirmation clicks, calibrated screen coordinates, and OCR fish-name checks.
+- **Auto Appraise:** 67 wiki-verified appraisable mutation targets, Keep Shiny / Keep Sparkling attribute options, optional confirmation clicks, calibrated screen coordinates, and OCR fish-name checks.
 - **Fish Manager:** optional duplicate-slot navigation with manual inventory counts and screen-bound checks.
 - **Settings:** stores calibration coordinates and saved-only fishing preferences in `FischOS.ini`.
 - **Activity Log:** records recent module, calibration, and safety events; keeps the latest 250 entries.
@@ -87,7 +97,7 @@ FischOS is independent and is not affiliated with Asphalt Cake or Roblox. No IRU
 - Keep `FischOS_OCR.ps1` beside `FischOS.ahk`; OCR features will fail if the helper is missing.
 - Auto Appraise and Hunt Watch share the OCR helper and cannot run simultaneously.
 - Appraisal stops on OCR errors, invalid screen regions, or a fish-name mismatch. OCR can still misread text, and text-based mutation matching is not a guarantee against accidental rerolls.
-- Supervise every appraisal run and test with inexpensive fish. Do not rely on OCR as perfect protection.
+- Supervise every appraisal run and test with inexpensive fish. Do not rely on OCR as perfect protection. Limited/event targets may only be available during their relevant season or event.
 - Recalibrate after changing display resolution, scaling, or the Roblox window layout. Screen regions are checked against individual monitors.
 - Hunt Watch reads only the selected screen region and sends local alerts; it does not automate hunt interactions.
 - FischOS does not read Roblox memory, inject into Roblox, or invoke game remotes. Normal screen automation may still be restricted by Roblox or Fisch rules.
