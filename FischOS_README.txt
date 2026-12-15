@@ -1,7 +1,18 @@
-FISCHOS CONTROL CENTER — v2.0.2
+FISCHOS CONTROL CENTER — v2.0.3
 Windows desktop companion for Fisch | AutoHotkey v2
 
-FischOS v2.0.2 is a stability and layout polish release for the dark dashboard, with transparent text labels, unclipped control heights, and the desktop snowfall overlay restored.
+FischOS v2.0.3 updates Auto Appraise to the 67 mutations marked appraisable in the December 4, 2026 cross-checked mutation table. Published appraisal rates are shown where available; otherwise the rate displays as —.
+
+WHAT'S NEW IN v2.0.3
+- Expanded Auto Appraise from 41 to 67 wiki-confirmed appraisable mutations, including limited/event mutations.
+- Sorted the target list by value multiplier and renamed the chance column "Appraisal rate".
+- Preserved published appraisal rates for 41 entries; 26 entries show — because no exact rate is published in the referenced table.
+- Shiny and Sparkling remain separate attribute options; they are not mutation targets.
+- Some limited/event targets may only be available during their relevant season/event.
+
+Sources:
+https://robloxguides.org/fisch-mutations.html
+https://rowikis.com/fisch/mutations/
 
 WHAT'S NEW IN v2.0.2
 - Fixed opaque black text backgrounds in all menus by making ordinary Text controls transparent over their panels.
@@ -24,7 +35,7 @@ WHAT'S NEW IN v2.0.0
 FEATURES
 - Fishing: launches a user-supplied Asphalt Cake V11 script as a separate AutoHotkey v1 process.
 - Hunt Watch: local keyword alerts from a calibrated screen region. Sends no game inputs.
-- Auto Appraise: mutation targets, Keep Shiny / Keep Sparkling, optional confirmation, calibrated clicks and OCR fish-name checks.
+- Auto Appraise: 67 wiki-verified appraisable mutation targets, Keep Shiny / Keep Sparkling attribute options, optional confirmation, calibrated clicks and OCR fish-name checks.
 - Fish Manager: optional duplicate-slot navigation with manual counts and screen-bound checks.
 - Settings: stores calibration and reference-only fishing preferences in FischOS.ini.
 - Activity Log: latest 250 local events.
