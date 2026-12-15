@@ -1,10 +1,15 @@
-# FischOS Frostfall — v1.0.2
+# FischOS Frostfall — v1.0.3
+
+## What's new in v1.0.3
+
+- Fixes startup crash on the Activity Log page: empty ListBox controls now receive an empty array as required by AutoHotkey v2.
+
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
 FischOS keeps its Frostfall snowfall UI and adds a launcher for the user's locally supplied original Asphalt Cake Fisch Macro V11.
 
-## What's new in v1.0.2
+## What's new in v1.0.3
 
 - Fixes the P hotkey so it toggles Hunt Watch when that page is active and stops an active Hunt Watch instead of unexpectedly opening the fishing launcher.
 - Prevents stale calibration points and out-of-screen duplicate-slot calculations from being used after a display or resolution change, including on multi-monitor setups.
