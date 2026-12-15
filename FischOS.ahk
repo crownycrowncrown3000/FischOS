@@ -15,8 +15,8 @@ CoordMode "Mouse", "Screen"
 
 global APP_NAME := "FischOS"
 global V11_PID := 0
-global V11_MACRO_PATH := IniRead(A_ScriptDir "\\FischOS.ini", "V11", "MacroPath", "")
-global AHK_V1_PATH := IniRead(A_ScriptDir "\\FischOS.ini", "V11", "InterpreterPath", "")
+global V11_MACRO_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "MacroPath", "")
+global AHK_V1_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath", "")
 global SNOW_GUI := 0
 global SNOW_FLAKES := []
 global SNOW_VISIBLE := false
@@ -595,17 +595,21 @@ ReadOcrAt(x1, y1, x2, y2) {
     if !FileExist(OCR_PS1)
         return "OCR_ERROR: could not create OCR helper."
 
-    if FileExist(OCR_OUT)
-        FileDelete(OCR_OUT)
-    ps := A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"
-    if !FileExist(ps)
-        ps := "powershell.exe"
-    cmd := QuoteArg(ps) " -NoLogo -NoProfile -ExecutionPolicy Bypass -File " QuoteArg(OCR_PS1)
-        . " -X " x " -Y " y " -W " w " -H " h " -OutputPath " QuoteArg(OCR_OUT)
-    RunWait(cmd, , "Hide")
-    if !FileExist(OCR_OUT)
-        return "OCR_ERROR: Windows OCR helper did not return a result."
-    return Trim(FileRead(OCR_OUT, "UTF-8"))
+    try {
+        if FileExist(OCR_OUT)
+            FileDelete(OCR_OUT)
+        ps := A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"
+        if !FileExist(ps)
+            ps := "powershell.exe"
+        cmd := QuoteArg(ps) " -NoLogo -NoProfile -ExecutionPolicy Bypass -File " QuoteArg(OCR_PS1)
+            . " -X " x " -Y " y " -W " w " -H " h " -OutputPath " QuoteArg(OCR_OUT)
+        RunWait(cmd, , "Hide")
+        if !FileExist(OCR_OUT)
+            return "OCR_ERROR: Windows OCR helper did not return a result."
+        return Trim(FileRead(OCR_OUT, "UTF-8"))
+    } catch as err {
+        return "OCR_ERROR: " err.Message
+    }
 }
 
 EnsureOcrScript() {
@@ -640,7 +644,13 @@ LoadSettings() {
     s["StepX"] := IniRead(CFG_FILE, "Duplicates", "StepX", "62")
     s["StepY"] := IniRead(CFG_FILE, "Duplicates", "StepY", "62")
     for key, value in COORDS
-        COORDS[key] := Integer(IniRead(CFG_FILE, "Calibration", key, "0"))
+        try {
+            COORDS[key] := Integer(IniRead(CFG_FILE, "Calibration", key, "0"))
+            if COORDS[key] < 0
+                COORDS[key] := 0
+        } catch {
+            COORDS[key] := 0
+        }
     s["HuntKeywords"] := IniRead(CFG_FILE, "HuntWatch", "Keywords", "hunt, whale, megalodon, shark")
     s["HuntInterval"] := IniRead(CFG_FILE, "HuntWatch", "Interval", "3000")
     s["Targets"] := Map()
@@ -786,19 +796,19 @@ StartFishingGate() {
         return
     }
     if !V11_MACRO_PATH || !FileExist(V11_MACRO_PATH) {
-        initial := FileExist(A_ScriptDir "\\Fisch Macro V11.ahk") ? A_ScriptDir "\\Fisch Macro V11.ahk" : A_ScriptDir
+        initial := FileExist(A_ScriptDir "\Fisch Macro V11.ahk") ? A_ScriptDir "\Fisch Macro V11.ahk" : A_ScriptDir
         selectedMacro := FileSelect(3, initial, "Select your original Asphalt Cake V11 macro", "AutoHotkey scripts (*.ahk)")
         if !selectedMacro
             return
         V11_MACRO_PATH := selectedMacro
-        IniWrite(V11_MACRO_PATH, A_ScriptDir "\\FischOS.ini", "V11", "MacroPath")
+        IniWrite(V11_MACRO_PATH, A_ScriptDir "\FischOS.ini", "V11", "MacroPath")
     }
     if !AHK_V1_PATH || !FileExist(AHK_V1_PATH) {
-        selectedInterpreter := FileSelect(3, A_ProgramFiles "\\AutoHotkey", "Select AutoHotkey v1 interpreter", "AutoHotkey executable (*.exe)")
+        selectedInterpreter := FileSelect(3, A_ProgramFiles "\AutoHotkey", "Select AutoHotkey v1 interpreter", "AutoHotkey executable (*.exe)")
         if !selectedInterpreter
             return
         AHK_V1_PATH := selectedInterpreter
-        IniWrite(AHK_V1_PATH, A_ScriptDir "\\FischOS.ini", "V11", "InterpreterPath")
+        IniWrite(AHK_V1_PATH, A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath")
     }
     try version := FileGetVersion(AHK_V1_PATH)
     catch {
