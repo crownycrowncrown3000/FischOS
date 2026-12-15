@@ -12,7 +12,7 @@ SetTitleMatchMode 2
 CoordMode "Mouse", "Screen"
 
 global APP_NAME := "FischOS"
-global APP_VERSION := "v2.0.2"
+global APP_VERSION := "v2.0.3"
 global V11_PID := 0
 global V11_MACRO_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "MacroPath", "")
 global AHK_V1_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath", "")
@@ -238,8 +238,9 @@ BuildAppraisePage() {
     UI["AppraisePass"] := PageCheck("Appraise", "x174 y242 w270 h24 cF1F3F5", "I own Appraise Anywhere")
     UI["KeepShiny"] := PageCheck("Appraise", "x470 y242 w120 h24 cF1F3F5", "Keep Shiny")
     UI["KeepSparkling"] := PageCheck("Appraise", "x174 y282 w190 h24 cF1F3F5", "Keep Sparkling")
-    PageText("Appraise", "x174 y326 w530 h22 s10 bold cA2A8B1", "MUTATIONS  /  41 OPTIONS")
-    UI["MutationList"] := PageAdd("Appraise", "ListView", "x174 y360 w554 h410 Checked -Multi Background1A1D23 cF1F3F5", ["Keep mutation", "Base chance"])
+    PageText("Appraise", "x174 y326 w530 h22 s10 bold cA2A8B1", "APPRAISABLE MUTATIONS  /  67 OPTIONS")
+    PageText("Appraise", "x174 y345 w530 h18 s8 c8F969F", "— = rate not published; seasonal rolls may be time-limited.")
+    UI["MutationList"] := PageAdd("Appraise", "ListView", "x174 y370 w554 h400 Checked -Multi Background1A1D23 cF1F3F5", ["Keep mutation", "Appraisal rate"])
     UI["MutationList"].ModifyCol(1, 250)
     UI["MutationList"].ModifyCol(2, 105)
     for item in MUTATIONS
@@ -1107,18 +1108,77 @@ UpdateDashboard() {
 
 BuildMutationList() {
     global MUTATIONS
+    ; 67 mutations marked appraisable in the December 4, 2026 cross-checked mutation table.
+    ; An em dash means no per-appraisal percentage was published in that source.
+    ; Shiny and Sparkling are attributes, not mutation targets, and remain separate options.
     MUTATIONS := [
-        ["Jack-o'", "0.00%"], ["Petrified", "0.06%"], ["Gusty", "0.11%"], ["Mourned", "0.02%"],
-        ["Eldritch", "0.01%"], ["Shrouded", "0.02%"], ["Bioluminescent", "0.42%"], ["Doomed", "0.02%"],
-        ["Fallen", "0.04%"], ["Grim", "0.02%"], ["Vile", "0.02%"], ["Abyssal", "0.11%"],
-        ["Mythical", "0.02%"], ["Spirit", "0.03%"], ["Greedy", "0.03%"], ["Boreal", "0.04%"],
-        ["Crimson", "0.06%"], ["Entrenched", "0.21%"], ["Pumpkin", "0.06%"], ["Vined", "0.08%"],
-        ["Fossilized", "0.08%"], ["Hexed", "0.32%"], ["Scorched", "0.19%"], ["Honey", "0.06%"],
-        ["Lunar", "0.42%"], ["Midas", "0.06%"], ["Webbed", "0.04%"], ["Electric", "0.32%"],
-        ["Coral", "0.11%"], ["Silver", "0.32%"], ["Glossy", "0.53%"], ["Albino", "0.63%"],
-        ["Darkened", "0.63%"], ["Frozen", "0.21%"], ["Mosaic", "0.21%"], ["Negative", "0.63%"],
-        ["Translucent", "0.42%"], ["Amber", "0.17%"], ["Poisoned", "0.11%"], ["Decayed", "0.11%"],
-        ["Corn", "0.00%"]
+        ["Super-Tanned", "—"],
+        ["Jack-o'", "0.00%"],
+        ["Popsicle", "—"],
+        ["Birthday", "—"],
+        ["Jingle Bell", "—"],
+        ["Paradise", "—"],
+        ["Petrified", "0.06%"],
+        ["Gusty", "0.11%"],
+        ["Mourned", "0.02%"],
+        ["Liberty", "—"],
+        ["Eldritch", "0.01%"],
+        ["Shrouded", "0.02%"],
+        ["Sweet", "—"],
+        ["Tropical", "—"],
+        ["Summer", "—"],
+        ["Lucky Gold", "—"],
+        ["Beached", "—"],
+        ["Bioluminescent", "0.42%"],
+        ["Doomed", "0.02%"],
+        ["Frightful", "—"],
+        ["Eerie", "—"],
+        ["Fallen", "0.04%"],
+        ["Gravy", "—"],
+        ["Grim", "0.02%"],
+        ["Spooky", "—"],
+        ["Vile", "0.02%"],
+        ["Abyssal", "0.11%"],
+        ["Mythical", "0.02%"],
+        ["Spirit", "0.03%"],
+        ["Gingerbread", "—"],
+        ["Greedy", "0.03%"],
+        ["Merry", "—"],
+        ["Peppermint", "—"],
+        ["Thankful", "—"],
+        ["Boreal", "0.04%"],
+        ["Crimson", "0.06%"],
+        ["Entrenched", "0.21%"],
+        ["Pumpkin", "0.06%"],
+        ["Vined", "0.08%"],
+        ["Fossilized", "0.08%"],
+        ["Minty", "—"],
+        ["Ghastly", "—"],
+        ["Hexed", "0.32%"],
+        ["Scorched", "0.19%"],
+        ["Sinister", "—"],
+        ["Honey", "0.06%"],
+        ["New Years", "—"],
+        ["Midas", "0.06%"],
+        ["Lunar", "0.42%"],
+        ["Webbed", "0.04%"],
+        ["Festive", "—"],
+        ["Jolly", "—"],
+        ["Electric", "0.32%"],
+        ["Beachy", "—"],
+        ["Coral", "0.11%"],
+        ["Silver", "0.32%"],
+        ["Glossy", "0.53%"],
+        ["Albino", "0.63%"],
+        ["Darkened", "0.63%"],
+        ["Frozen", "0.21%"],
+        ["Mosaic", "0.21%"],
+        ["Negative", "0.63%"],
+        ["Translucent", "0.42%"],
+        ["Amber", "0.17%"],
+        ["Corn", "0.00%"],
+        ["Poisoned", "0.11%"],
+        ["Decayed", "0.11%"]
     ]
 }
 
