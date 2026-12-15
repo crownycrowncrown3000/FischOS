@@ -12,7 +12,7 @@ SetTitleMatchMode 2
 CoordMode "Mouse", "Screen"
 
 global APP_NAME := "FischOS"
-global APP_VERSION := "v1.0.2"
+global APP_VERSION := "v1.0.3"
 global V11_PID := 0
 global V11_MACRO_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "MacroPath", "")
 global AHK_V1_PATH := IniRead(A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath", "")
@@ -109,6 +109,10 @@ PageAdd(page, kind, options, value := "") {
         fontOptions .= "bold "
         options := RegExReplace(options, "\bbold\b")
     }
+    ; AHK v2 ListBox requires an Array for its initial items.
+    ; PageAdd's default is an empty string, so normalize it before Add().
+    if (StrLower(kind) = "listbox" && !IsObject(value))
+        value := []
     c := MAIN.Add(kind, options, value)
     if fontOptions
         c.SetFont(Trim(fontOptions), "Segoe UI")
