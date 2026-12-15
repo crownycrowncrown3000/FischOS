@@ -240,8 +240,8 @@ BuildAppraisePage() {
     UI["KeepSparkling"] := PageCheck("Appraise", "x174 y282 w190 h24 cF1F3F5", "Keep Sparkling")
     PageText("Appraise", "x174 y326 w530 h22 s10 bold cA2A8B1", "MUTATIONS  /  41 OPTIONS")
     UI["MutationList"] := PageAdd("Appraise", "ListView", "x174 y360 w554 h410 Checked -Multi Background1A1D23 cF1F3F5", ["Keep mutation", "Base chance"])
-    UI["MutationList"].ModifyCol(1, 360)
-    UI["MutationList"].ModifyCol(2, 145)
+    UI["MutationList"].ModifyCol(1, 250)
+    UI["MutationList"].ModifyCol(2, 105)
     for item in MUTATIONS
         UI["MutationList"].Add("", item[1], item[2])
 
