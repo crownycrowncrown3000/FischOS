@@ -221,7 +221,7 @@ BuildAppraisePage() {
     PageText("Appraise", "x798 y340 w260 h18 cB4C9DB", "Wait after each appraisal (ms)")
     UI["WaitMs"] := PageEdit("Appraise", "x798 y362 w100 h28 Background1A3045 cFFFFFF", "2200")
     UI["UseConfirm"] := PageCheck("Appraise", "x798 y408 w260 h22 cFFFFFF", "Click confirmation button")
-    PageText("Appraise", "x798 y440 w260 h22 c9BE7D7", "Safety lock: stop on uncertain OCR (always on)")
+    PageText("Appraise", "x798 y438 w260 h38 c9BE7D7", "Stops on OCR failure or fish-name mismatch. OCR can still misread.")
     PageButton("Appraise", 798, 486, 260, 36, "▶  Start Auto Appraise", (*) => StartAppraise(), true)
     PageButton("Appraise", 798, 532, 260, 36, "■  Stop Appraise", (*) => StopAppraise("Stopped by user"))
     PageText("Appraise", "x798 y580 w260 h48 cB4C9DB", "Requires F5/F6 calibration and a readable OCR region (F9/F10).")
@@ -844,7 +844,9 @@ StartFishingGate() {
     }
     try version := FileGetVersion(AHK_V1_PATH)
     catch {
-        MsgBox("Could not read the selected interpreter version. Choose the AutoHotkey v1 executable.", APP_NAME, "Icon!")
+        AHK_V1_PATH := ""
+        IniWrite("", A_ScriptDir "\FischOS.ini", "V11", "InterpreterPath")
+        MsgBox("Could not read that interpreter version. The saved selection was cleared; choose a valid AutoHotkey v1 executable next time.", APP_NAME, "Icon!")
         return
     }
     if VerCompare(version, "2.0") >= 0 {
@@ -916,9 +918,14 @@ StopV11() {
 }
 
 StopAllModules() {
-    StopAppraise("Stopped by user")
-    StopHuntWatch()
-    StopV11()
+    global IS_APPRAISING, HUNT_ACTIVE, V11_PID
+    if IS_APPRAISING
+        StopAppraise("Stopped by user")
+    if HUNT_ACTIVE
+        StopHuntWatch()
+    if V11_PID
+        StopV11()
+    Log("Stop All completed.")
 }
 
 ; ----------------------------- MIDNIGHT SNOW -------------------------------
