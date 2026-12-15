@@ -3,6 +3,8 @@ $ErrorActionPreference = 'Stop'
 try {
     Add-Type -AssemblyName System.Drawing, System.Runtime.WindowsRuntime
     $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
+    $null = [Windows.Media.Ocr.OcrResult, Windows.Foundation, ContentType = WindowsRuntime]
+    $null = [Windows.Foundation.IAsyncOperation`1, Windows.Foundation, ContentType = WindowsRuntime]
     $null = [Windows.Graphics.Imaging.SoftwareBitmap, Windows.Foundation, ContentType = WindowsRuntime]
     $null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Foundation, ContentType = WindowsRuntime]
     $getAwaiter = [WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
@@ -19,6 +21,7 @@ try {
     $graphics.CopyFromScreen($X, $Y, 0, 0, [System.Drawing.Size]::new($W, $H))
     $memory = [System.IO.MemoryStream]::new()
     $bitmap.Save($memory, [System.Drawing.Imaging.ImageFormat]::Bmp)
+    $memory.Position = 0
     $random = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($memory)
     $decoder = AwaitResult ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
     $softwareBitmap = AwaitResult ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
