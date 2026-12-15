@@ -7,7 +7,8 @@ FischOS keeps its Frostfall snowfall UI and adds a launcher for the user's local
 ## What's new in v1.0.2
 
 - Fixes the P hotkey so it toggles Hunt Watch when that page is active and stops an active Hunt Watch instead of unexpectedly opening the fishing launcher.
-- Prevents stale calibration points and out-of-screen duplicate-slot calculations from being used after a display or resolution change.
+- Prevents stale calibration points and out-of-screen duplicate-slot calculations from being used after a display or resolution change, including on multi-monitor setups.
+- Makes duplicate swapping opt-in by default so appraisal does not unexpectedly require F7 slot calibration.
 - Adds a Change V11 files control so saved macro/interpreter paths can be reset without manually editing FischOS.ini.
 - Improves OCR helper error reporting and cleanup; the UI now accurately explains that OCR can still misread text.
 
