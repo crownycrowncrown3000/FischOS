@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#081522">
-  <meta name="description" content="Download FischOS Frostfall v1.1.0, featuring a redesigned icy desktop command deck, a safer Activity Log, the local Asphalt Cake V11 launcher and appraisal tools.">
-  <title>FischOS Frostfall — v1.1.0</title>
+  <meta name="theme-color" content="#090A0D">
+  <meta name="description" content="Download FischOS v2.0.0, a redesigned dark desktop control center with local status panels, Auto Appraise, duplicate protection, Hunt Watch and the Asphalt Cake V11 launcher.">
+  <title>FischOS Control Center — v2.0.0</title>
   <style>
     :root{color-scheme:dark;--bg:#10111a;--panel:#191b28;--panel2:#202235;--line:#30334b;--text:#f4f5ff;--muted:#a6abc5;--purple:#6558f5;--violet:#8b7cff;--green:#4adea0;--amber:#ffb454}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#28245a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -17,32 +17,33 @@
     @media(max-width:820px){.hero{grid-template-columns:1fr;padding:56px 0}.preview{transform:none}.download{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.creditinner{align-items:flex-start;flex-direction:column}}
     @media(max-width:540px){.navlinks{gap:12px;font-size:12px}.navlinks a:nth-child(2){display:none}.cards{grid-template-columns:1fr}.preview{padding:12px}.prevbody{grid-template-columns:85px 1fr}.stats{grid-template-columns:1fr}.stat{padding:7px}.hero h1{font-size:48px}.wrap{width:min(100% - 28px,1120px)}}
 
-    /* FROSTFALL: icy navy glass, drifting snow and Fisch-shaped cursor */
-    :root{color-scheme:dark;--bg:#071522;--panel:#102235;--panel2:#1b3044;--line:#2c4b63;--text:#eef8ff;--muted:#9db8ca;--purple:#55a8d1;--violet:#a4c7e8;--green:#4adea0;--amber:#ffd18c}
-    body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url("/snow-texture.webp") center 42%/cover no-repeat;opacity:.18;filter:blur(1px) saturate(.7)}
-    body{background:radial-gradient(ellipse at 78% -12%,#28506b 0,transparent 36%),radial-gradient(ellipse at 6% 54%,#183b55 0,transparent 32%),linear-gradient(145deg,#06111e,#0b1d2d 55%,#0a1726);}
+    /* v2.0.0: graphite dashboard theme; subtle website snow and Fisch cursor remain. */
+    :root{color-scheme:dark;--bg:#090a0d;--panel:#111318;--panel2:#181b21;--line:#272b32;--text:#f1f3f5;--muted:#a0a6af;--purple:#dcebf3;--violet:#a8c5d5;--green:#83d6ad;--amber:#d7c39e}
+    body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url("/snow-texture.webp") center 42%/cover no-repeat;opacity:.045;filter:blur(1px) saturate(.45)}
+    body{background:radial-gradient(ellipse at 78% -12%,#20252d 0,transparent 36%),linear-gradient(145deg,#08090b,#0b0d11 55%,#090a0d)}
     header,main,body>section,footer{position:relative;z-index:1}
-    .nav{border-bottom-color:#a8dfff1f;backdrop-filter:blur(14px)}
-    .logo{background:linear-gradient(145deg,#bdeaff,#3985b0);box-shadow:0 8px 28px #68b8df55}
-    .eyebrow{color:#addcf3}
-    .hero h1 span{background:linear-gradient(90deg,#e3f5ff,#8ec9eb 55%,#b7cfff);-webkit-background-clip:text;color:transparent}
-    .primary{background:linear-gradient(110deg,#4f9fc9,#2e709a);box-shadow:0 12px 35px #2d8dbb33}
-    .preview,.downloadbox,.statusbox,.card{background:linear-gradient(150deg,#1a354bdf,#101f30dd);border-color:#76a9c84d;backdrop-filter:blur(15px)}
-    .preview{position:relative;overflow:hidden;box-shadow:0 30px 90px #0009,0 0 60px #6ab3d51b}
-    .preview:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#d7f3ff0b 48%,transparent 66%);mix-blend-mode:screen}
-    .navitem.active{background:linear-gradient(100deg,#438db6,#2b6388)}
-    .start{background:linear-gradient(90deg,#4c9fc9,#2d709a);box-shadow:0 5px 24px #2877a333}
-    .start.small{background:#263e53}
-    .stat{background:#0b1d2b99;border-color:#7099b54a}
-    .note{background:#0c1c2baa;border-color:#6f9bb84a}
+    .nav{border-bottom-color:#ffffff16;backdrop-filter:blur(14px)}
+    .logo{background:#22262d;box-shadow:0 8px 28px #0007}
+    .eyebrow{color:#b6c8d2}
+    .hero h1 span{background:linear-gradient(90deg,#f2f5f7,#a7c6d6 60%,#d0dbe2);-webkit-background-clip:text;color:transparent}
+    .primary{background:#dcebf3;color:#11151a;box-shadow:0 10px 30px #cfe5f122}
+    .preview,.downloadbox,.statusbox,.card{background:linear-gradient(150deg,#15181e,#101216);border-color:#2a2e35;backdrop-filter:blur(15px)}
+    .preview{position:relative;overflow:hidden;box-shadow:0 30px 90px #0009}
+    .preview:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#ffffff08 48%,transparent 66%)}
+    .navitem.active{background:#262a31;color:#f4f6f8}
+    .start{background:#dcebf3;color:#11151a;box-shadow:none}
+    .start.small{background:#20242a;color:#f1f3f5}
+    .stat{background:#0d0f13;border-color:#282c33}
+    .stat b{color:#f1f3f5}.stat:nth-child(2) b,.stat:nth-child(3) b{color:#d8e4eb}
+    .note{background:#0c0e12;border-color:#292d34}
     .card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
-    .card:hover{transform:translateY(-4px);border-color:#9ddcf58c;box-shadow:0 15px 40px #0005,0 0 24px #83c9ec1a}
-    .ico{background:#77c4e326;color:#c6edff}
-    .version{color:#c4f5e2;background:#4adea015;border-color:#4adea044}
-    .status{color:#ffcf91}.dot{background:#ffcf91;box-shadow:0 0 12px #ffcf9188}
-    .credit{background:#0b1a2aab;border-color:#b6e3fa1b;backdrop-filter:blur(12px)}
-    .textlink{color:#b7e3f8}
-    #snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.78;mix-blend-mode:screen}
+    .card:hover{transform:translateY(-4px);border-color:#a6bac666;box-shadow:0 15px 40px #0007}
+    .ico{background:#dcebf313;color:#c3d2db}
+    .version{color:#d9e6ed;background:#dcebf30e;border-color:#dcebf328}
+    .status{color:#c6d9e2}.dot{background:#9cc6da;box-shadow:0 0 12px #9cc6da66}
+    .credit{background:#0c0e12;border-color:#ffffff18;backdrop-filter:blur(12px)}
+    .textlink{color:#c5dbe6}
+    #snow-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.32;mix-blend-mode:screen}
     .snow-haze{position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 12%,#c7edff0d 0,transparent 34%),radial-gradient(ellipse at 82% 70%,#9ec9ed12 0,transparent 38%);filter:blur(26px)}
     #fish-cursor{position:fixed;left:0;top:0;width:48px;height:42px;z-index:99;pointer-events:none;opacity:0;transform:translate3d(-80px,-80px,0) rotate(-13deg);filter:drop-shadow(0 0 9px #a7e5ffbb);transition:opacity .18s ease,filter .18s ease}
     #fish-cursor svg{width:100%;height:100%;overflow:visible}
@@ -73,22 +74,22 @@
 <header class="wrap nav"><a class="brand" href="#top"><span class="logo">F</span><span>FISCHOS</span></a><nav class="navlinks"><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/crownycrowncrown3000/FischOS">GitHub ↗</a></nav></header>
 <main id="top" class="wrap">
   <div class="hero">
-    <div><div class="eyebrow">Frostfall edition · Windows</div><h1>Fish smarter.<br><span>Stay in control.</span></h1><p class="lead">A winter-themed Fisch companion with a redesigned icy desktop command deck, custom Fisch cursor, cinematic snowfall, calibrated Auto Appraise tools, duplicate management, and screen-only Hunt Watch alerts.</p><div class="actions"><a class="btn primary" href="https://github.com/crownycrowncrown3000/FischOS/archive/refs/heads/main.zip">↓ Download FischOS v1.1.0 ZIP</a><a class="btn secondary" href="https://github.com/crownycrowncrown3000/FischOS">View source ↗</a></div><div class="fine">Windows 10/11 · AutoHotkey v2 required · Frostfall interface refresh</div></div>
-    <div class="preview"><div class="previewtop"><b>▣ FischOS</b><span>FISCH / FROSTFALL WORKSPACE</span><span>v1.1.0</span></div><div class="prevbody"><aside class="prevside"><div class="prevbrand">FISCHOS</div><div class="navitem active">◈ Overview</div><div class="navitem">⌁ Fishing</div><div class="navitem">✧ Auto Appraise</div><div class="navitem">▦ Fish Manager</div><div class="navitem">⚙ Settings</div><div class="navitem">☷ Activity Log</div></aside><div class="prevmain"><h3>Control room</h3><div class="stats"><div class="stat">MACRO STATUS<b>IDLE</b></div><div class="stat">APPRAISAL<b>READY</b></div><div class="stat">FISHING<b>PROFILE REQUIRED</b></div></div><div class="start">▶ &nbsp; START FISHING</div><div class="start small">✧ &nbsp; START APPRAISE</div><div class="note">Auto Appraise uses calibrated screen coordinates and Windows OCR. Start Fishing launches your own official V11 copy; its source is not included.</div></div></div></div>
+    <div><div class="eyebrow">Dark Control Center · Windows</div><h1>Fish smarter.<br><span>Stay in control.</span></h1><p class="lead">A dark, streamlined Fisch companion with compact icon navigation, live local status and statistics, clean configuration panels, Auto Appraise, duplicate protection, and screen-only Hunt Watch alerts.</p><div class="actions"><a class="btn primary" href="https://github.com/crownycrowncrown3000/FischOS/archive/refs/heads/main.zip">↓ Download FischOS v2.0.0 ZIP</a><a class="btn secondary" href="https://github.com/crownycrowncrown3000/FischOS">View source ↗</a></div><div class="fine">Windows 10/11 · AutoHotkey v2 required · Major desktop redesign</div></div>
+    <div class="preview"><div class="previewtop"><b>▣ FischOS</b><span>FISHING DASHBOARD</span><span>v2.0.0</span></div><div class="prevbody"><aside class="prevside"><div class="prevbrand">FISCHOS</div><div class="navitem">⌂ Home</div><div class="navitem active">♧ Fishing</div><div class="navitem">◎ Hunt</div><div class="navitem">✧ Appraise</div><div class="navitem">◇ Dupes</div><div class="navitem">⚙ Settings</div><div class="navitem">≡ Log</div></aside><div class="prevmain"><h3>Fishing</h3><div class="stats"><div class="stat">ENGINE<b>IDLE</b></div><div class="stat">ACTIVE MODULES<b>0 / 3</b></div><div class="stat">CALIBRATIONS<b>0 / 5</b></div></div><div class="start">START FISHING</div><div class="note">Status reflects local process state. FischOS does not invent catch counts or success rates.</div></div></div></div>
   </div>
-  <section id="features"><div class="sectionhead"><div class="eyebrow">Built for your workflow</div><h2>Everything in one control room.</h2><p>Clear modules, visible status, and configurable tools—without hiding what is experimental.</p></div><div class="cards">
-    <article class="card"><div class="ico">❄</div><h3>Frostfall visuals</h3><p>Animated cinematic snowfall, blue-glass panels, and a custom Fisch-shaped cursor on the website. The desktop app now has active menu highlighting, a live page breadcrumb, an icy session header, and its own lightweight snow overlay.</p></article>
+  <section id="features"><div class="sectionhead"><div class="eyebrow">Built for your workflow</div><h2>A cleaner control center.</h2><p>A reference-inspired desktop layout with practical status panels, compact settings, and clear safety boundaries.</p></div><div class="cards">
+    <article class="card"><div class="ico">❄</div><h3>Dark dashboard</h3><p>A near-black desktop interface with a slim icon rail, clear active navigation, live local status panels, and compact configuration rows. The website keeps a custom Fisch cursor and subtle snowfall.</p></article>
     <article class="card"><div class="ico">✧</div><h3>Auto Appraise</h3><p>Mutation selection, Keep Shiny / Keep Sparkling options, calibrated controls, and OCR checks.</p></article>
     <article class="card"><div class="ico">▦</div><h3>Fish Manager</h3><p>Configure duplicate counts and slot navigation to help protect preferred fish.</p></article>
     <article class="card"><div class="ico">⚙</div><h3>Settings</h3><p>Save calibration coordinates and preferences locally in FischOS.ini.</p></article>
-    <article class="card"><div class="ico">☷</div><h3>Activity log</h3><p>See recent actions, safety stops, and calibration events in one place. The new 250-row log buffer avoids unsupported ListBox count calls.</p></article>
+    <article class="card"><div class="ico">☷</div><h3>Activity log</h3><p>See recent actions, safety stops, and calibration events. The 250-row ListBox buffer is tracked directly without unsupported count calls.</p></article>
     <article class="card"><div class="ico">◎</div><h3>Hunt Watch</h3><p>Watch a user-selected on-screen text region for keywords and receive local sound and desktop alerts. It does not automate hunt interactions.</p></article>
     <article class="card"><div class="ico">⛨</div><h3>Screen-first safety</h3><p>Uses normal calibrated screen interaction and OCR; no Roblox memory reading or process injection.</p></article>
   </div></section>
-  <section id="download"><div class="sectionhead"><div class="eyebrow">Latest build</div><h2>Get FischOS.</h2><p>Download the current starter package or inspect the source before running it.</p></div><div class="download"><div class="downloadbox"><span class="version">● LATEST · v1.1.0</span><h2>FischOS Frostfall</h2><p>The source includes the refreshed AHK v2 Frostfall command deck, setup guide, and screen-only Hunt Watch alerts. Start Fishing launches your locally supplied original Asphalt Cake V11 script; the creator's source is not bundled.</p><ul class="checks"><li>Frostfall desktop theme and glass panels</li><li>Auto Appraise configuration UI</li><li>Fish Manager and settings</li><li>Screen-only Hunt Watch keyword alerts</li><li>Start Fishing launches your local Asphalt Cake V11 copy</li><li>Frostfall UI and animated desktop snowfall</li></ul><a class="btn primary" href="https://github.com/crownycrowncrown3000/FischOS/archive/refs/heads/main.zip">↓ Download FischOS ZIP</a> <a class="textlink" href="https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS.ahk">Download AHK source</a></div><div class="statusbox"><h3>Fishing engine status</h3><div class="status"><span class="dot"></span> V11 launcher included</div><p>Start Fishing opens your locally supplied official V11 file through AutoHotkey v1. FischOS leaves the original source untouched and does not redistribute it.</p><p>We link to the creator's official resources below rather than using an unofficial mirror.</p></div></div></section>
+  <section id="download"><div class="sectionhead"><div class="eyebrow">Latest release</div><h2>Get the Control Center.</h2><p>Download the current starter package or inspect the source before running it.</p></div><div class="download"><div class="downloadbox"><span class="version">● LATEST · v2.0.0</span><h2>FischOS Control Center</h2><p>The source includes the refreshed AHK v2 Frostfall command deck, setup guide, and screen-only Hunt Watch alerts. Start Fishing launches your locally supplied original Asphalt Cake V11 script; the creator's source is not bundled.</p><ul class="checks"><li>Dark dashboard with icon navigation and status/statistics panels</li><li>Auto Appraise configuration UI</li><li>Fish Manager and settings</li><li>Screen-only Hunt Watch keyword alerts</li><li>Start Fishing launches your local Asphalt Cake V11 copy</li><li>All seven desktop pages redesigned for the v2.0.0 layout</li></ul><a class="btn primary" href="https://github.com/crownycrowncrown3000/FischOS/archive/refs/heads/main.zip">↓ Download FischOS ZIP</a> <a class="textlink" href="https://raw.githubusercontent.com/crownycrowncrown3000/FischOS/main/FischOS.ahk">Download AHK source</a></div><div class="statusbox"><h3>Fishing engine status</h3><div class="status"><span class="dot"></span> V11 launcher included</div><p>Start Fishing opens your locally supplied official V11 file through AutoHotkey v1. FischOS leaves the original source untouched and does not redistribute it.</p><p>We link to the creator's official resources below rather than using an unofficial mirror.</p></div></div></section>
 </main>
 <section class="credit"><div class="wrap creditinner"><div><div class="eyebrow">Third-party credit</div><h2>Asphalt Cake · Original V11 macro</h2><p>FischOS is independent and is not affiliated with Asphalt Cake. The original V11 macro remains the creator's work; this download does not contain its code. Obtain it from Asphalt Cake's official Discord → Old Fisch Macros.</p></div><div class="creditlinks"><a class="btn secondary" href="https://www.youtube.com/@AsphaltCake">Asphalt Cake YouTube ↗</a><a class="btn secondary" href="https://github.com/AsphaltCake">Creator GitHub ↗</a></div></div></section>
-<footer class="wrap"><span>© 2026 FischOS · Independent community project</span><span>AutoHotkey v2 · Experimental build · Check game rules before use</span></footer>
+<footer class="wrap"><span>© 2026 FischOS · Independent community project</span><span>AutoHotkey v2 · Experimental community tool · Check game rules before use</span></footer>
 
 <script>
 (() => {

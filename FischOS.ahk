@@ -45,7 +45,7 @@ BuildGui()
 RegisterHotkeys()
 Log("FischOS started. Safe mode is on.")
 MAIN.Show("w1440 h960")
-ShowPage("Overview")
+ShowPage("Fishing")
 ; The reference redesign uses a clean, still surface; snowfall remains available as an optional future visual.
 
 ; ----------------------------- GUI ------------------------------------------
@@ -983,6 +983,7 @@ StopV11() {
     SetAppHotkeys(true)
     UI["Status"].Text := "IDLE"
     UI["Status"].Opt("c89D0F2")
+    UpdateDashboard()
 }
 
 StopAllModules() {

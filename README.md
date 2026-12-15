@@ -1,69 +1,85 @@
-# FischOS Frostfall — v1.1.0
+# FischOS Control Center — v2.0.0
 
 **Windows desktop companion for Fisch · AutoHotkey v2**
 
-FischOS returns with a rebuilt Frostfall command deck: active-state navigation, a live page breadcrumb, an icy session header, clearer module panels, and a more reliable Activity Log.
+FischOS v2.0.0 is a major desktop redesign based on the supplied dark dashboard reference. It keeps the existing local modules while replacing the old Frostfall desktop shell with a clean, near-black interface, a narrow icon rail, live local status panels, and compact configuration pages.
 
-## What's new in v1.1.0
+## What's new in v2.0.0
 
-- Reworked the desktop shell with a deep-ocean sidebar, icy accent rail, active navigation states, live page breadcrumbs, and a clearer safe-mode footer.
-- Refined button, panel, input, and status styling while keeping the existing FischOS modules and workflows intact.
-- Fixed the Activity Log crash: `Gui.ListBox` does not expose `GetCount()`. FischOS now tracks the ListBox row count with its 250-entry log buffer and removes rows by tracked count.
-- Clear Log now deletes the tracked rows safely, then records the clear event.
-- Audited the GUI's count calls: `GetCount()` remains in the mutation `ListView`, where that method is supported.
+- Rebuilt all seven desktop pages with a dark, flat visual system, vertical icon navigation, clearer spacing, and consistent controls.
+- The Fishing page is now the startup page and follows the reference layout: Status, Statistics, and Configuration.
+- Added live local dashboard values for the V11 process, selected macro/interpreter files, active FischOS modules, completed calibration groups, and Activity Log entries. These are local app metrics—not catch counts, success rates, or telemetry from Fisch.
+- Reworked Hunt Watch, Auto Appraise, Fish Manager, Settings, and Activity Log layouts while retaining their existing features and safeguards.
+- Kept the Activity Log fix: `Gui.ListBox` has no `GetCount()` method. The app tracks its ListBox rows with the 250-entry `LOG_LINES` buffer, and trims rows using that tracked count. `GetCount()` is retained only for the mutation `ListView`, where AutoHotkey supports it.
+- Desktop snowfall no longer starts over the interface by default, keeping the reference-inspired dashboard clean. The website retains its custom Fisch cursor and subtle snowfall effect.
 
-## Earlier improvements retained from v1.0.3
+## Features
 
-- Fixes the P hotkey so it toggles Hunt Watch when that page is active and stops an active Hunt Watch instead of unexpectedly opening the fishing launcher.
-- Prevents stale calibration points and out-of-screen duplicate-slot calculations from being used after a display or resolution change, including on multi-monitor setups.
-- Makes duplicate swapping opt-in by default so appraisal does not unexpectedly require F7 slot calibration.
-- Adds a Change V11 files control so saved macro/interpreter paths can be reset without manually editing FischOS.ini.
-- Improves OCR helper error reporting and cleanup; the UI now accurately explains that OCR can still misread text.
-
-- Adds Hunt Watch: configurable screen-region OCR keyword alerts with local sound and desktop notifications. It sends no game inputs.
-- F11/F12 calibrate the Hunt Watch text region; F9/F10 remain dedicated to appraisal OCR.
-
-- Start Fishing launches the official V11 .ahk file as a separate AutoHotkey v1 process.
-- First launch prompts for the V11 script and AutoHotkey v1 executable, then saves both paths in FischOS.ini.
-- The V11 source is not modified or bundled. Its original P (start/stop), O (reload), and M (exit) hotkeys remain with V11.
-- FischOS disables its conflicting P/O/M shortcuts while V11 runs and restores them when V11 exits.
-- Adds Stop V11 and Stop All controls. F8 is an emergency stop for all FischOS modules and the launched V11 process.
-- Fishing startup preference toggles are stored locally for reference only; this build does not apply them to Roblox or modify V11.
-- Keeps the Frostfall snow overlay, appraisal tools, OCR calibration and duplicate manager.
+- **Fishing:** launches a user-supplied copy of Asphalt Cake's original V11 macro as a separate AutoHotkey v1 process.
+- **Hunt Watch:** scans a selected on-screen region for comma-separated keywords and raises local sound/desktop alerts. It sends no game inputs.
+- **Auto Appraise:** mutation targets, Keep Shiny / Keep Sparkling, optional confirmation clicks, calibrated screen coordinates, and OCR fish-name checks.
+- **Fish Manager:** optional duplicate-slot navigation with manual inventory counts and screen-bound checks.
+- **Settings:** stores calibration coordinates and saved-only fishing preferences in `FischOS.ini`.
+- **Activity Log:** records recent module, calibration, and safety events; keeps the latest 250 entries.
 
 ## Requirements
 
 - Windows 10/11
 - AutoHotkey v2 for FischOS
-- AutoHotkey v1.1 for the original V11 macro
+- AutoHotkey v1.1 for Asphalt Cake's original V11 macro
 - Roblox Player with Fisch open
-- Windows PowerShell 5.1 and Windows OCR language support for appraisal OCR
+- Windows PowerShell 5.1 and a Windows OCR language pack for OCR features
 
 ## Setup
 
-1. Extract the ZIP with both `FischOS.ahk` and `FischOS_OCR.ps1` in the same folder.
-2. Install AutoHotkey v2 and run FischOS.ahk.
-3. Obtain Fisch Macro V11.ahk from Asphalt Cake's official Discord, in Old Fisch Macros.
+1. Download and extract the ZIP. Keep `FischOS.ahk` and `FischOS_OCR.ps1` in the same folder.
+2. Install AutoHotkey v2 and run `FischOS.ahk`.
+3. Obtain Fisch Macro V11 from Asphalt Cake's official Discord, in Old Fisch Macros. It is not included in this repository.
 4. Install AutoHotkey v1.1 separately.
-5. Open Fisch, click Start Fishing, and select the official V11 script and the AutoHotkey v1 executable when prompted.
-6. Use V11's original P, O, and M controls. Use Stop V11 in FischOS to stop its process.
+5. Open Fisch and click **Start Fishing**. Select the V11 script and AutoHotkey v1 executable when prompted. **Change Files** clears those saved paths if you need to select different files.
+6. For Auto Appraise, show the fish details panel. Hover the Appraise button and press F5; optionally hover the confirmation button and press F6.
+7. Calibrate the fish-details OCR region with F9 (top-left) and F10 (bottom-right). Enter the exact fish name and choose the mutations and attributes to keep.
+8. For duplicate-slot handling, configure the manual inventory counts/grid and press F7 over the first slot. Duplicate swapping is off by default.
+9. For Hunt Watch, use F11/F12 to mark the visible announcement/chat text region, enter keywords, and start the watcher.
 
-## Credits
+## Hotkeys
 
-Fishing engine: Asphalt Cake — Fisch Macro V11. The original source is intentionally not included in this repository because redistribution permission has not been established. FischOS launches a local copy supplied by the user and does not modify it.
+| Key | Action |
+|---|---|
+| P | Start/stop the current page's module, or stop an active module |
+| O | Reload FischOS |
+| M | Exit FischOS |
+| F8 | Emergency stop for active modules and the launched V11 process |
+| F5 | Capture Appraise button |
+| F6 | Capture confirmation button |
+| F7 | Capture first duplicate slot |
+| F9 / F10 | Capture appraisal OCR region corners |
+| F11 / F12 | Capture Hunt Watch region corners |
+
+FischOS's P/O/M shortcuts are disabled while V11 is running so the original V11 controls keep working.
+
+## Fishing engine and credits
+
+FischOS launches a user-supplied copy of Asphalt Cake's original Fisch Macro V11 in a separate AutoHotkey v1.1 process. The original V11 source is not bundled, modified, or redistributed by this project.
 
 - Original distribution: Asphalt Cake Discord → Old Fisch Macros
 - Creator YouTube: https://www.youtube.com/@AsphaltCake
-- Creator GitHub profile: https://github.com/AsphaltCake
+- Creator GitHub: https://github.com/AsphaltCake
 
-FischOS is an independent companion and is not affiliated with Asphalt Cake or Roblox. No IRUS or DeltaScriptBlox components are used.
+FischOS is independent and is not affiliated with Asphalt Cake or Roblox. No IRUS or DeltaScriptBlox components are used.
 
-## Appraisal and safety
+## OCR and safety limitations
 
-The appraisal assistant uses calibrated screen coordinates and Windows OCR. It stops when OCR fails or the fish-name check does not match, but OCR can still misread text; it cannot guarantee mutation recognition. Test with inexpensive fish first and supervise every run. Appraise Anywhere requires ownership of the gamepass and its UI visible. Duplicate swapping relies on manually configured inventory layout and same-species fish. It stops if the calculated next slot is outside the current screen or the details panel cannot be verified. Check Roblox and game rules before using automation.
+- Keep `FischOS_OCR.ps1` beside `FischOS.ahk`; OCR features will fail if the helper is missing.
+- Auto Appraise and Hunt Watch share the OCR helper and cannot run simultaneously.
+- Appraisal stops on OCR errors, invalid screen regions, or a fish-name mismatch. OCR can still misread text, and text-based mutation matching is not a guarantee against accidental rerolls.
+- Supervise every appraisal run and test with inexpensive fish. Do not rely on OCR as perfect protection.
+- Recalibrate after changing display resolution, scaling, or the Roblox window layout. Screen regions are checked against individual monitors.
+- Hunt Watch reads only the selected screen region and sends local alerts; it does not automate hunt interactions.
+- FischOS does not read Roblox memory, inject into Roblox, or invoke game remotes. Normal screen automation may still be restricted by Roblox or Fisch rules.
 
 ## Download
 
-[Download the latest FischOS ZIP from GitHub](https://github.com/crownycrowncrown3000/FischOS/archive/refs/heads/main.zip) or visit the [Frostfall website](https://fischos.vercel.app/).
+[Download the latest FischOS ZIP from GitHub](https://github.com/crownycrowncrown3000/FischOS/archive/refs/heads/main.zip) or visit the [FischOS website](https://fischos.vercel.app/).
 
 The ZIP contains FischOS only. Obtain Asphalt Cake's original V11 script separately from the creator's official Discord (Old Fisch Macros); it is intentionally not bundled.
