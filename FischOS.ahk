@@ -1,0 +1,748 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+#Warn
+
+; FischOS - original, screen-only Fisch assistant.
+; This build includes the Discord-inspired UI, settings/profile persistence,
+; hotkeys and a calibrated OCR-based appraisal assistant.  The fishing/reel
+; controller is deliberately gated: it needs a verified per-resolution reel
+; profile and the current official Asphalt Cake AHK source is not publicly
+; confirmed as an AHK release.  No game memory, injection, or remote calls are used.
+
+SendMode "Input"
+SetTitleMatchMode 2
+CoordMode "Mouse", "Screen"
+
+global APP_NAME := "FischOS"
+global CFG_FILE := A_ScriptDir "\FischOS.ini"
+global OCR_PS1 := A_Temp "\FischOS_OCR.ps1"
+global OCR_OUT := A_Temp "\FischOS_OCR.txt"
+global MAIN := 0
+global PAGES := Map()
+global CURRENT_PAGE := "Overview"
+global UI := Map()
+global MUTATIONS := []
+global IS_APPRAISING := false
+global APPRAISE_TIMER := 0
+global APPRAISE_STATE := Map()
+global LOG_LINES := []
+global COORDS := Map("AppraiseX", 0, "AppraiseY", 0, "ConfirmX", 0, "ConfirmY", 0
+    , "SlotX", 0, "SlotY", 0, "RoiX1", 0, "RoiY1", 0, "RoiX2", 0, "RoiY2", 0)
+
+BuildMutationList()
+global SETTINGS := LoadSettings()
+
+BuildGui()
+RegisterHotkeys()
+Log("FischOS started. Safe mode is on.")
+MAIN.Show("w1120 h760")
+ShowPage("Overview")
+
+; ----------------------------- GUI ------------------------------------------
+
+BuildGui() {
+    global MAIN, UI, PAGES
+    MAIN := Gui("+Resize +MinSize1000x680", "FischOS | Fisch Macro Companion")
+    MAIN.BackColor := "1E1F22"
+    MAIN.SetFont("s10 cE7E9ED", "Segoe UI")
+    MAIN.OnEvent("Close", (*) => QuitApp())
+    MAIN.OnEvent("Size", GuiResized)
+
+    ; Discord-inspired left rail and header.
+    MAIN.AddText("x0 y0 w224 h760 Background2B2D31", "")
+    MAIN.AddText("x18 y18 w42 h42 Center 0x200 cFFFFFF Background5865F2", "F")
+    MAIN.SetFont("s15 bold cFFFFFF", "Segoe UI")
+    MAIN.AddText("x70 y22 w138 h28", "FISCHOS")
+    MAIN.SetFont("s8 cAEB3BA", "Segoe UI")
+    MAIN.AddText("x70 y49 w138 h18", "FISCH MACRO COMPANION")
+    MAIN.AddText("x18 y88 w180 h18 c8F969F", "WORKSPACE")
+
+    AddNav("Overview", 18, 116, "◈   Overview")
+    AddNav("Fishing", 18, 156, "⌁   Fishing")
+    AddNav("Appraise", 18, 196, "✧   Auto Appraise")
+    AddNav("Duplicates", 18, 236, "▦   Fish Manager")
+    AddNav("Settings", 18, 276, "⚙   Settings")
+    AddNav("Logs", 18, 316, "☷   Activity Log")
+
+    MAIN.AddText("x18 y690 w188 h20 c8F969F", "BETA  •  SCREEN-ONLY")
+    MAIN.AddText("x224 y0 w896 h64 Background313338", "")
+    MAIN.SetFont("s9 cAEB3BA", "Segoe UI")
+    MAIN.AddText("x250 y22 w460 h20", "FISCH  /  AUTOMATION WORKSPACE")
+    MAIN.AddText("x930 y22 w165 h20 Right", "v0.1.0  •  AHK v2")
+
+    for pageName in ["Overview", "Fishing", "Appraise", "Duplicates", "Settings", "Logs"]
+        PAGES[pageName] := []
+
+    BuildOverviewPage()
+    BuildFishingPage()
+    BuildAppraisePage()
+    BuildDuplicatesPage()
+    BuildSettingsPage()
+    BuildLogsPage()
+}
+
+AddNav(page, x, y, label) {
+    global MAIN
+    c := MAIN.AddText("x" x " y" y " w188 h32 0x200 cD5D8DE Background313338", label)
+    c.OnEvent("Click", (*) => ShowPage(page))
+}
+
+PageAdd(page, kind, options, value := "") {
+    global MAIN, PAGES
+    c := MAIN.Add(kind, options, value)
+    PAGES[page].Push(c)
+    c.Visible := false
+    return c
+}
+
+PageText(page, options, value) => PageAdd(page, "Text", options, value)
+PageEdit(page, options, value := "") => PageAdd(page, "Edit", options, value)
+PageCheck(page, options, value := "") => PageAdd(page, "CheckBox", options, value)
+
+PageButton(page, x, y, w, h, label, callback, accent := false) {
+    bg := accent ? "5865F2" : "3A3D44"
+    c := PageAdd(page, "Text", "x" x " y" y " w" w " h" h " Center 0x200 cFFFFFF Background" bg, label)
+    c.OnEvent("Click", callback)
+    return c
+}
+
+BuildOverviewPage() {
+    PageText("Overview", "x254 y88 w500 h34 s20 bold cFFFFFF", "Control room")
+    PageText("Overview", "x254 y124 w700 h22 cAEB3BA", "A clean control panel for Fisch automation and appraisal workflows.")
+    PageText("Overview", "x254 y170 w250 h112 Background2B2D31 cFFFFFF", "")
+    PageText("Overview", "x274 y186 w210 h20 cAEB3BA", "MACRO STATUS")
+    UI["Status"] := PageText("Overview", "x274 y215 w210 h34 s20 bold cF0B45A", "IDLE")
+    PageText("Overview", "x520 y170 w250 h112 Background2B2D31 cFFFFFF", "")
+    PageText("Overview", "x540 y186 w210 h20 cAEB3BA", "APPRAISAL ENGINE")
+    UI["AppraiseStatus"] := PageText("Overview", "x540 y215 w210 h34 s16 bold c57D9A3", "READY TO CALIBRATE")
+    PageText("Overview", "x786 y170 w300 h112 Background2B2D31 cFFFFFF", "")
+    PageText("Overview", "x806 y186 w250 h20 cAEB3BA", "FISHING ENGINE")
+    PageText("Overview", "x806 y215 w250 h34 s16 bold cF0B45A", "PROFILE REQUIRED")
+
+    PageButton("Overview", 254, 310, 150, 42, "▶  Start Appraise", (*) => StartAppraise(), true)
+    PageButton("Overview", 416, 310, 120, 42, "■  Stop", (*) => StopAppraise("Stopped by user"))
+    PageButton("Overview", 548, 310, 150, 42, "⚙  Configure", (*) => ShowPage("Appraise"))
+
+    PageText("Overview", "x254 y384 w832 h116 Background2B2D31", "")
+    PageText("Overview", "x274 y400 w790 h24 s12 bold cFFFFFF", "CURRENT BUILD NOTES")
+    PageText("Overview", "x274 y432 w790 h54 cC8CBD0", "Auto Appraise uses calibrated screen coordinates and Windows OCR. Fishing/reel tracking is not enabled yet; it needs a tested screen profile for your Roblox resolution and current game UI. The app will not spam keys or click blindly.")
+
+    PageText("Overview", "x254 y526 w832 h24 s12 bold cFFFFFF", "QUICK CONTROLS")
+    PageText("Overview", "x254 y558 w832 h56 cAEB3BA", "P  Start / stop current macro     O  Reload app     M  Exit     F8  Emergency stop\nF5  Appraise button     F6  Confirm button     F7  First duplicate slot     F9/F10  OCR region corners")
+}
+
+BuildFishingPage() {
+    PageText("Fishing", "x254 y88 w500 h34 s20 bold cFFFFFF", "Fishing")
+    PageText("Fishing", "x254 y124 w760 h22 cAEB3BA", "Fishing controls are laid out here; the vision/reel controller remains safely gated.")
+
+    PageText("Fishing", "x254 y170 w832 h140 Background2B2D31", "")
+    PageText("Fishing", "x274 y188 w790 h24 s12 bold cFFFFFF", "AUTO-FISH ENGINE")
+    PageText("Fishing", "x274 y224 w790 h60 cC8CBD0", "Not enabled in this build. The latest Asphalt Cake channel release is not verified as an AHK release, and a reliable reel controller needs a calibrated bar/fish detector for your resolution. A timed click loop would be unreliable and could lose fish, so FischOS does not fake one.")
+    PageButton("Fishing", 274, 278, 170, 28, "Start fishing", (*) => StartFishingGate(), true)
+    PageButton("Fishing", 456, 278, 190, 28, "Open calibration notes", (*) => MsgBox("For a tested fishing engine, the next stage needs a clear screenshot of the live shake prompt and reel minigame at your Roblox window size, plus the official AHK release if you have it.", "Fishing calibration", "Iconi"))
+
+    PageText("Fishing", "x254 y336 w400 h24 s13 bold cFFFFFF", "Startup preferences")
+    UI["LowerGraphics"] := PageCheck("Fishing", "x274 y374 w300 h24 cE7E9ED", "Lower graphics while running")
+    UI["CameraMode"] := PageCheck("Fishing", "x274 y408 w300 h24 cE7E9ED", "Enable camera mode")
+    UI["Zoom"] := PageCheck("Fishing", "x274 y442 w300 h24 cE7E9ED", "Zoom camera in")
+    UI["LookDown"] := PageCheck("Fishing", "x274 y476 w300 h24 cE7E9ED", "Look camera down")
+    UI["Blur"] := PageCheck("Fishing", "x274 y510 w300 h24 cE7E9ED", "Blur camera")
+    PageText("Fishing", "x650 y374 w400 h82 Background2B2D31 cAEB3BA", "Compatibility note\nRoblox windowed mode is recommended. Keep the same UI navigation key in Fisch and in your macro profile. These options are saved but are not applied until the fishing engine is calibrated.")
+}
+
+BuildAppraisePage() {
+    global UI, MUTATIONS
+    PageText("Appraise", "x254 y88 w500 h34 s20 bold cFFFFFF", "Auto appraise")
+    PageText("Appraise", "x254 y124 w800 h22 cAEB3BA", "Choose the results to keep. Unchecked outcomes are rerolled, subject to duplicate protection.")
+    PageText("Appraise", "x254 y164 w832 h34 Background2B2D31", "")
+    UI["AppraisePass"] := PageCheck("Appraise", "x274 y170 w300 h22 cFFFFFF", "I own the Appraise Anywhere gamepass")
+    UI["KeepShiny"] := PageCheck("Appraise", "x590 y170 w180 h22 cFFFFFF", "Keep Shiny")
+    UI["KeepSparkling"] := PageCheck("Appraise", "x780 y170 w200 h22 cFFFFFF", "Keep Sparkling")
+
+    PageText("Appraise", "x254 y214 w500 h24 s12 bold cFFFFFF", "APPRAISABLE MUTATIONS  •  41 OPTIONS")
+    PageText("Appraise", "x254 y242 w832 h20 cAEB3BA", "Tick every mutation you want to keep. If none are selected, the appraiser will not start.")
+    UI["MutationList"] := PageAdd("Appraise", "ListView", "x254 y270 w500 h340 Checked -Multi", ["Keep mutation", "Base chance"])
+    UI["MutationList"].ModifyCol(1, 300)
+    UI["MutationList"].ModifyCol(2, 130)
+    for item in MUTATIONS
+        UI["MutationList"].Add("", item[1], item[2])
+
+    PageText("Appraise", "x778 y214 w308 h396 Background2B2D31", "")
+    PageText("Appraise", "x798 y234 w270 h24 s12 bold cFFFFFF", "APPRAISAL SETTINGS")
+    PageText("Appraise", "x798 y274 w260 h18 cAEB3BA", "Fish name (exactly as shown)")
+    UI["FishName"] := PageEdit("Appraise", "x798 y296 w260 h28 Background313338 cFFFFFF", "")
+    PageText("Appraise", "x798 y340 w260 h18 cAEB3BA", "Wait after each appraisal (ms)")
+    UI["WaitMs"] := PageEdit("Appraise", "x798 y362 w100 h28 Background313338 cFFFFFF", "2200")
+    UI["UseConfirm"] := PageCheck("Appraise", "x798 y408 w260 h22 cFFFFFF", "Click confirmation button")
+    PageText("Appraise", "x798 y440 w260 h22 c57D9A3", "Safety lock: stop on uncertain OCR (always on)")
+    PageButton("Appraise", 798, 486, 260, 36, "▶  Start Auto Appraise", (*) => StartAppraise(), true)
+    PageButton("Appraise", 798, 532, 260, 36, "■  Stop Appraise", (*) => StopAppraise("Stopped by user"))
+    PageText("Appraise", "x798 y580 w260 h48 cAEB3BA", "Requires F5/F6 calibration and a readable OCR region (F9/F10).")
+}
+
+BuildDuplicatesPage() {
+    global UI
+    PageText("Duplicates", "x254 y88 w500 h34 s20 bold cFFFFFF", "Fish manager")
+    PageText("Duplicates", "x254 y124 w800 h22 cAEB3BA", "Protect valuable duplicates when an unwanted permanent attribute appears.")
+    PageText("Duplicates", "x254 y170 w832 h280 Background2B2D31", "")
+    PageText("Duplicates", "x274 y188 w790 h24 s12 bold cFFFFFF", "DUPLICATE SWAP")
+    UI["SwapEnabled"] := PageCheck("Duplicates", "x274 y226 w500 h24 cFFFFFF", "Skip fish with unwanted Shiny / Sparkling and move to another duplicate")
+    UI["MinCopies"] := PageEdit("Duplicates", "x274 y270 w100 h28 Background313338 cFFFFFF", "6")
+    PageText("Duplicates", "x390 y275 w500 h20 cAEB3BA", "Minimum copies required before swapping")
+    UI["CopyCount"] := PageEdit("Duplicates", "x274 y318 w100 h28 Background313338 cFFFFFF", "6")
+    PageText("Duplicates", "x390 y323 w400 h20 cAEB3BA", "Number of identical fish you have (manual count)")
+    UI["SlotCols"] := PageEdit("Duplicates", "x274 y366 w100 h28 Background313338 cFFFFFF", "6")
+    PageText("Duplicates", "x390 y371 w400 h20 cAEB3BA", "Number of inventory columns before wrapping")
+    PageText("Duplicates", "x274 y414 w770 h24 cAEB3BA", "Arrange identical fish in adjacent inventory slots. F7 records the first slot; spacing is configured below.")
+
+    PageText("Duplicates", "x254 y474 w832 h130 Background2B2D31", "")
+    PageText("Duplicates", "x274 y492 w790 h20 s12 bold cFFFFFF", "INVENTORY GRID SPACING")
+    PageText("Duplicates", "x274 y530 w125 h18 cAEB3BA", "Horizontal step")
+    UI["StepX"] := PageEdit("Duplicates", "x274 y552 w95 h28 Background313338 cFFFFFF", "62")
+    PageText("Duplicates", "x405 y530 w125 h18 cAEB3BA", "Vertical step")
+    UI["StepY"] := PageEdit("Duplicates", "x405 y552 w95 h28 Background313338 cFFFFFF", "62")
+    PageText("Duplicates", "x560 y530 w500 h48 cAEB3BA", "Important: copy count and grid spacing are user-entered. The script verifies the fish name in the details panel before it appraises the next slot.")
+}
+
+BuildSettingsPage() {
+    global UI, COORDS
+    PageText("Settings", "x254 y88 w500 h34 s20 bold cFFFFFF", "Settings & calibration")
+    PageText("Settings", "x254 y124 w800 h22 cAEB3BA", "Use the function keys while Fisch is visible to record screen positions.")
+
+    PageText("Settings", "x254 y170 w832 h190 Background2B2D31", "")
+    PageText("Settings", "x274 y188 w790 h24 s12 bold cFFFFFF", "SCREEN COORDINATES")
+    UI["CoordAppraise"] := PageText("Settings", "x274 y226 w330 h20 cAEB3BA", "F5 Appraise button: not set")
+    UI["CoordConfirm"] := PageText("Settings", "x274 y254 w330 h20 cAEB3BA", "F6 Confirmation button: not set")
+    UI["CoordSlot"] := PageText("Settings", "x274 y282 w330 h20 cAEB3BA", "F7 First duplicate slot: not set")
+    UI["CoordROI"] := PageText("Settings", "x640 y226 w410 h48 cAEB3BA", "F9/F10 OCR region: not set")
+    PageText("Settings", "x640 y282 w400 h40 cAEB3BA", "F8 is an emergency stop. F9 = top-left of fish details text; F10 = bottom-right.")
+
+    PageText("Settings", "x254 y390 w832 h160 Background2B2D31", "")
+    PageText("Settings", "x274 y408 w790 h24 s12 bold cFFFFFF", "HOTKEYS")
+    PageText("Settings", "x274 y446 w780 h60 cC8CBD0", "P  Start / stop current module\nO  Reload FischOS\nM  Exit FischOS\nF8  Emergency stop\nF5 / F6 / F7 / F9 / F10  Calibration")
+    PageButton("Settings", 274, 504, 150, 30, "Save settings", (*) => SaveAllSettings(), true)
+
+    PageText("Settings", "x254 y580 w832 h60 cAEB3BA", "OCR uses Windows PowerShell 5.1 + Windows OCR. The OCR capture is limited to the region you select; no Roblox memory or process data is read.")
+}
+
+BuildLogsPage() {
+    global UI
+    PageText("Logs", "x254 y88 w500 h34 s20 bold cFFFFFF", "Activity log")
+    PageText("Logs", "x254 y124 w800 h22 cAEB3BA", "Recent actions and safety checks.")
+    UI["LogList"] := PageAdd("Logs", "ListBox", "x254 y170 w832 h400 Background2B2D31 cFFFFFF")
+    PageButton("Logs", 254, 590, 140, 34, "Clear log", (*) => ClearLog())
+    PageButton("Logs", 408, 590, 140, 34, "Save settings", (*) => SaveAllSettings(), true)
+}
+
+ShowPage(name) {
+    global PAGES, CURRENT_PAGE
+    for pageName, controls in PAGES {
+        for c in controls
+            c.Visible := (pageName = name)
+    }
+    CURRENT_PAGE := name
+}
+
+GuiResized(guiObj, minMax, width, height) {
+    ; Fixed content canvas prevents controls from drifting over each other.
+    ; Window can be resized; the main layout stays aligned to the left.
+}
+
+; ----------------------------- HOTKEYS --------------------------------------
+
+RegisterHotkeys() {
+    gameOnly := (*) => WinActive("ahk_exe RobloxPlayerBeta.exe")
+    HotIf(gameOnly)
+    Hotkey("p", (*) => ToggleCurrentModule())
+    Hotkey("o", (*) => Reload())
+    Hotkey("m", (*) => QuitApp())
+    Hotkey("F5", (*) => CaptureCoordinate("Appraise"))
+    Hotkey("F6", (*) => CaptureCoordinate("Confirm"))
+    Hotkey("F7", (*) => CaptureCoordinate("Slot"))
+    Hotkey("F9", (*) => CaptureCoordinate("RoiTopLeft"))
+    Hotkey("F10", (*) => CaptureCoordinate("RoiBottomRight"))
+    HotIf()
+    Hotkey("F8", (*) => StopAppraise("Emergency stop (F8)"))
+}
+
+ToggleCurrentModule() {
+    global IS_APPRAISING, CURRENT_PAGE
+    if IS_APPRAISING
+        StopAppraise("Stopped with P")
+    else if CURRENT_PAGE = "Appraise"
+        StartAppraise()
+    else
+        StartFishingGate()
+}
+
+; ----------------------------- APPRAISAL ------------------------------------
+
+StartAppraise() {
+    global SETTINGS, UI, COORDS, IS_APPRAISING, APPRAISE_STATE
+    if IS_APPRAISING
+        return
+
+    SaveAllSettings(false)
+    targetName := Trim(UI["FishName"].Value)
+    if targetName = "" {
+        MsgBox("Enter the exact fish name shown in the details panel first.", APP_NAME, "Icon!")
+        return
+    }
+    if !UI["AppraisePass"].Value {
+        MsgBox("Tick the Appraise Anywhere gamepass option after confirming you own it. This build is calibrated for that inventory button.", APP_NAME, "Icon!")
+        return
+    }
+    if GetCheckedMutations().Count = 0 {
+        MsgBox("Select at least one mutation you want to keep.", APP_NAME, "Icon!")
+        return
+    }
+    if COORDS["AppraiseX"] = 0 || COORDS["AppraiseY"] = 0 {
+        MsgBox("Calibration is incomplete. Use F5 over the Appraise button.", APP_NAME, "Icon!")
+        return
+    }
+    if UI["SwapEnabled"].Value && (COORDS["SlotX"] = 0 || COORDS["SlotY"] = 0) {
+        MsgBox("Duplicate swapping is enabled. Use F7 over the first fish slot, or disable duplicate swapping.", APP_NAME, "Icon!")
+        return
+    }
+    if UI["UseConfirm"].Value && (COORDS["ConfirmX"] = 0 || COORDS["ConfirmY"] = 0) {
+        MsgBox("Confirmation is enabled, but F6 has not been calibrated. Disable the confirmation option or press F6 while hovering over the confirmation button.", APP_NAME, "Icon!")
+        return
+    }
+    if COORDS["RoiX1"] = 0 || COORDS["RoiY1"] = 0 || COORDS["RoiX2"] = 0 || COORDS["RoiY2"] = 0 {
+        MsgBox("OCR region is not set. Use F9 over the top-left of the fish details text and F10 over the bottom-right.", APP_NAME, "Icon!")
+        return
+    }
+    if !WinExist("ahk_exe RobloxPlayerBeta.exe") {
+        MsgBox("Roblox Player was not found. Open Fisch in the Roblox desktop player first.", APP_NAME, "Icon!")
+        return
+    }
+
+    copies := ReadPositiveInt(UI["CopyCount"].Value, 1)
+    minCopies := ReadPositiveInt(UI["MinCopies"].Value, 6)
+    if UI["SwapEnabled"].Value && copies >= minCopies && (UI["StepX"].Value = "" || UI["StepY"].Value = "") {
+        MsgBox("Set the inventory grid spacing before enabling duplicate swapping.", APP_NAME, "Icon!")
+        return
+    }
+
+    APPRAISE_STATE := Map(
+        "FishName", targetName,
+        "Copies", copies,
+        "MinCopies", minCopies,
+        "SlotIndex", 0,
+        "Cycles", 0,
+        "MaxCycles", 300,
+        "Targets", GetCheckedMutations(),
+        "WaitMs", Clamp(ReadPositiveInt(UI["WaitMs"].Value, 2200), 900, 10000),
+        "Columns", Clamp(ReadPositiveInt(UI["SlotCols"].Value, 6), 1, 20),
+        "StepX", Clamp(ReadPositiveInt(UI["StepX"].Value, 62), 12, 300),
+        "StepY", Clamp(ReadPositiveInt(UI["StepY"].Value, 62), 12, 300),
+        "UseConfirm", UI["UseConfirm"].Value,
+        "KeepShiny", UI["KeepShiny"].Value,
+        "KeepSparkling", UI["KeepSparkling"].Value,
+        "Swap", UI["SwapEnabled"].Value
+    )
+
+    IS_APPRAISING := true
+    UI["Status"].Text := "APPRAISING"
+    UI["Status"].Opt("c57D9A3")
+    UI["AppraiseStatus"].Text := "RUNNING"
+    UI["AppraiseStatus"].Opt("c57D9A3")
+    Log("Auto Appraise started for " targetName ".")
+    MAIN.Hide()
+    WinActivate("ahk_exe RobloxPlayerBeta.exe")
+    SetTimer(AppraiseStep, -250)
+}
+
+AppraiseStep() {
+    global IS_APPRAISING, APPRAISE_STATE, COORDS, UI
+    if !IS_APPRAISING
+        return
+
+    try {
+        if !WinActive("ahk_exe RobloxPlayerBeta.exe") {
+            SafeStop("Roblox is no longer the foreground window.")
+            return
+        }
+        APPRAISE_STATE["Cycles"] += 1
+        if APPRAISE_STATE["Cycles"] > APPRAISE_STATE["MaxCycles"] {
+            SafeStop("Safety limit reached (300 appraisal cycles).")
+            return
+        }
+
+        text := ReadOcrRegion()
+        if text = "" || InStr(text, "OCR_ERROR:") {
+            SafeStop("OCR returned no readable text. Check the F9/F10 region and Windows OCR language pack.")
+            return
+        }
+        textLower := StrLower(text)
+        fishLower := StrLower(APPRAISE_STATE["FishName"])
+        if !InStr(textLower, fishLower) {
+            SafeStop("Fish name did not match the target. No further clicks were sent.")
+            return
+        }
+
+        detailsText := StrReplace(textLower, fishLower, "")
+        shinyFound := InStr(detailsText, "shiny") > 0
+        sparklingFound := InStr(detailsText, "sparkling") > 0
+        if (shinyFound && !APPRAISE_STATE["KeepShiny"]) || (sparklingFound && !APPRAISE_STATE["KeepSparkling"]) {
+            if TrySwapDuplicate(text)
+                return
+            SafeStop("This fish has an unwanted permanent Shiny/Sparkling attribute and no verified duplicate slot was available.")
+            return
+        }
+
+        hit := ""
+        for mutation in APPRAISE_STATE["Targets"] {
+            if InStr(detailsText, StrLower(mutation)) {
+                hit := mutation
+                break
+            }
+        }
+        if hit != "" {
+            SafeStop("Target found: " hit ". Fish left selected.", true)
+            return
+        }
+
+        if APPRAISE_STATE["Cycles"] = 1
+            Log("OCR verified fish name. Starting appraisal clicks.")
+        Click(COORDS["AppraiseX"], COORDS["AppraiseY"])
+        Sleep(300)
+        if APPRAISE_STATE["UseConfirm"] {
+            Click(COORDS["ConfirmX"], COORDS["ConfirmY"])
+        }
+        SetTimer(AppraiseStep, -APPRAISE_STATE["WaitMs"])
+    } catch as err {
+        SafeStop("Appraisal stopped after an error: " err.Message)
+    }
+}
+
+TrySwapDuplicate(previousText := "") {
+    global APPRAISE_STATE, COORDS
+    if !APPRAISE_STATE["Swap"]
+        return false
+    if APPRAISE_STATE["Copies"] < APPRAISE_STATE["MinCopies"]
+        return false
+    nextIndex := APPRAISE_STATE["SlotIndex"] + 1
+    if nextIndex >= APPRAISE_STATE["Copies"]
+        return false
+
+    cols := APPRAISE_STATE["Columns"]
+    col := Mod(nextIndex, cols)
+    row := Floor(nextIndex / cols)
+    x := COORDS["SlotX"] + col * APPRAISE_STATE["StepX"]
+    y := COORDS["SlotY"] + row * APPRAISE_STATE["StepY"]
+
+    Send("{Esc}")
+    Sleep(350)
+    Click(x, y)
+    Sleep(900)
+
+    text := ReadOcrRegion()
+    if text = "" || !InStr(StrLower(text), StrLower(APPRAISE_STATE["FishName"])) {
+        Log("Duplicate swap aborted: next slot did not verify as the same fish.")
+        return false
+    }
+    if StrLower(Trim(text)) = StrLower(Trim(previousText)) {
+        Log("Duplicate swap aborted: details panel did not change after selecting the next slot.")
+        return false
+    }
+
+    APPRAISE_STATE["SlotIndex"] := nextIndex
+    Log("Skipped permanent Shiny/Sparkling fish; selected duplicate " (nextIndex + 1) ".")
+    SetTimer(AppraiseStep, -300)
+    return true
+}
+
+SafeStop(reason, success := false) {
+    global IS_APPRAISING, MAIN, UI
+    IS_APPRAISING := false
+    SetTimer(AppraiseStep, 0)
+    if IsObject(UI) && UI.Has("Status") {
+        UI["Status"].Text := success ? "TARGET FOUND" : "STOPPED"
+        UI["Status"].Opt(success ? "c57D9A3" : "cF0B45A")
+        UI["AppraiseStatus"].Text := success ? "TARGET FOUND" : "STOPPED"
+        UI["AppraiseStatus"].Opt(success ? "c57D9A3" : "cF0B45A")
+    }
+    Log(reason)
+    MAIN.Show()
+    if success
+        SoundBeep(1000, 180)
+    else
+        SoundBeep(500, 180)
+}
+
+StopAppraise(reason := "Stopped") {
+    global IS_APPRAISING
+    if IS_APPRAISING
+        SafeStop(reason)
+    else
+        Log(reason)
+}
+
+; ----------------------------- CALIBRATION ----------------------------------
+
+CaptureCoordinate(which) {
+    global COORDS, UI
+    MouseGetPos(&x, &y)
+    switch which {
+        case "Appraise":
+            COORDS["AppraiseX"] := x, COORDS["AppraiseY"] := y
+            UI["CoordAppraise"].Text := "F5 Appraise button: " x ", " y
+            Log("Appraise button recorded at " x ", " y ".")
+        case "Confirm":
+            COORDS["ConfirmX"] := x, COORDS["ConfirmY"] := y
+            UI["CoordConfirm"].Text := "F6 Confirmation button: " x ", " y
+            Log("Confirmation button recorded at " x ", " y ".")
+        case "Slot":
+            COORDS["SlotX"] := x, COORDS["SlotY"] := y
+            UI["CoordSlot"].Text := "F7 First duplicate slot: " x ", " y
+            Log("First duplicate slot recorded at " x ", " y ".")
+        case "RoiTopLeft":
+            COORDS["RoiX1"] := x, COORDS["RoiY1"] := y
+            UpdateRoiLabel()
+            Log("OCR region top-left recorded.")
+        case "RoiBottomRight":
+            COORDS["RoiX2"] := x, COORDS["RoiY2"] := y
+            UpdateRoiLabel()
+            Log("OCR region bottom-right recorded.")
+    }
+    SaveAllSettings(false)
+}
+
+UpdateRoiLabel() {
+    global COORDS, UI
+    if COORDS["RoiX1"] && COORDS["RoiY1"] && COORDS["RoiX2"] && COORDS["RoiY2"]
+        UI["CoordROI"].Text := "F9/F10 OCR region: " COORDS["RoiX1"] "," COORDS["RoiY1"] " → " COORDS["RoiX2"] "," COORDS["RoiY2"]
+    else
+        UI["CoordROI"].Text := "F9/F10 OCR region: not set"
+}
+
+; ----------------------------- OCR ------------------------------------------
+
+ReadOcrRegion() {
+    global COORDS, OCR_PS1, OCR_OUT
+    x1 := COORDS["RoiX1"], y1 := COORDS["RoiY1"]
+    x2 := COORDS["RoiX2"], y2 := COORDS["RoiY2"]
+    x := Min(x1, x2), y := Min(y1, y2)
+    w := Abs(x2 - x1), h := Abs(y2 - y1)
+    if w < 80 || h < 35
+        return "OCR_ERROR: region is too small."
+    EnsureOcrScript()
+    if !FileExist(OCR_PS1)
+        return "OCR_ERROR: could not create OCR helper."
+
+    if FileExist(OCR_OUT)
+        FileDelete(OCR_OUT)
+    ps := A_WinDir "\System32\WindowsPowerShell\v1.0\powershell.exe"
+    if !FileExist(ps)
+        ps := "powershell.exe"
+    cmd := QuoteArg(ps) " -NoLogo -NoProfile -ExecutionPolicy Bypass -File " QuoteArg(OCR_PS1)
+        . " -X " x " -Y " y " -W " w " -H " h " -OutputPath " QuoteArg(OCR_OUT)
+    RunWait(cmd, , "Hide")
+    if !FileExist(OCR_OUT)
+        return "OCR_ERROR: Windows OCR helper did not return a result."
+    return Trim(FileRead(OCR_OUT, "UTF-8"))
+}
+
+EnsureOcrScript() {
+    global OCR_PS1
+    if FileExist(OCR_PS1)
+        return
+    ps := """
+param([int]$X,[int]$Y,[int]$W,[int]$H,[string]$OutputPath)
+$ErrorActionPreference = 'Stop'
+try {
+    Add-Type -AssemblyName System.Drawing, System.Runtime.WindowsRuntime
+    $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
+    $null = [Windows.Graphics.Imaging.SoftwareBitmap, Windows.Foundation, ContentType = WindowsRuntime]
+    $null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Foundation, ContentType = WindowsRuntime]
+    $getAwaiter = [WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+        $_.Name -eq 'GetAwaiter' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+    } | Select-Object -First 1
+    function AwaitResult($AsyncTask, $ResultType) {
+        $awaiter = $script:getAwaiter.MakeGenericMethod($ResultType).Invoke($null, @($AsyncTask))
+        return $awaiter.GetResult()
+    }
+    $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+    if ($null -eq $engine) { throw 'No Windows OCR language is installed.' }
+    $bitmap = [System.Drawing.Bitmap]::new($W, $H)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    $graphics.CopyFromScreen($X, $Y, 0, 0, [System.Drawing.Size]::new($W, $H))
+    $memory = [System.IO.MemoryStream]::new()
+    $bitmap.Save($memory, [System.Drawing.Imaging.ImageFormat]::Bmp)
+    $random = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($memory)
+    $decoder = AwaitResult ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
+    $softwareBitmap = AwaitResult ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+    $result = AwaitResult ($engine.RecognizeAsync($softwareBitmap)) ([Windows.Media.Ocr.OcrResult])
+    $recognized = (($result.Lines | ForEach-Object { $_.Text }) -join "`n")
+    Set-Content -LiteralPath $OutputPath -Value $recognized -Encoding UTF8
+    $graphics.Dispose(); $bitmap.Dispose(); $memory.Dispose(); $random.Dispose()
+} catch {
+    Set-Content -LiteralPath $OutputPath -Value ('OCR_ERROR: ' + $_.Exception.Message) -Encoding UTF8
+}
+"""
+    try {
+        FileAppend(ps, OCR_PS1, "UTF-8")
+    } catch {
+        return
+    }
+}
+
+QuoteArg(value) {
+    return '"' StrReplace(value, '"', '""') '"'
+}
+
+; ----------------------------- SETTINGS / PROFILES -------------------------
+
+LoadSettings() {
+    global CFG_FILE, MUTATIONS, COORDS
+    s := Map()
+    s["LowerGraphics"] := IniRead(CFG_FILE, "Fishing", "LowerGraphics", "0") = "1"
+    s["CameraMode"] := IniRead(CFG_FILE, "Fishing", "CameraMode", "0") = "1"
+    s["Zoom"] := IniRead(CFG_FILE, "Fishing", "Zoom", "0") = "1"
+    s["LookDown"] := IniRead(CFG_FILE, "Fishing", "LookDown", "0") = "1"
+    s["Blur"] := IniRead(CFG_FILE, "Fishing", "Blur", "0") = "1"
+    s["AppraisePass"] := IniRead(CFG_FILE, "Appraise", "AppraisePass", "0") = "1"
+    s["KeepShiny"] := IniRead(CFG_FILE, "Appraise", "KeepShiny", "0") = "1"
+    s["KeepSparkling"] := IniRead(CFG_FILE, "Appraise", "KeepSparkling", "0") = "1"
+    s["UseConfirm"] := IniRead(CFG_FILE, "Appraise", "UseConfirm", "0") = "1"
+    s["SwapEnabled"] := IniRead(CFG_FILE, "Duplicates", "SwapEnabled", "1") = "1"
+    s["FishName"] := IniRead(CFG_FILE, "Appraise", "FishName", "")
+    s["WaitMs"] := IniRead(CFG_FILE, "Appraise", "WaitMs", "2200")
+    s["MinCopies"] := IniRead(CFG_FILE, "Duplicates", "MinCopies", "6")
+    s["CopyCount"] := IniRead(CFG_FILE, "Duplicates", "CopyCount", "6")
+    s["SlotCols"] := IniRead(CFG_FILE, "Duplicates", "SlotCols", "6")
+    s["StepX"] := IniRead(CFG_FILE, "Duplicates", "StepX", "62")
+    s["StepY"] := IniRead(CFG_FILE, "Duplicates", "StepY", "62")
+    for key, value in COORDS
+        COORDS[key] := Integer(IniRead(CFG_FILE, "Calibration", key, "0"))
+    s["Targets"] := Map()
+    for item in MUTATIONS
+        s["Targets"][item[1]] := IniRead(CFG_FILE, "Targets", item[1], "0") = "1"
+    return s
+}
+
+SaveAllSettings(showMessage := true) {
+    global CFG_FILE, SETTINGS, UI, COORDS, MUTATIONS
+    if !IsObject(UI) || !UI.Has("LowerGraphics")
+        return
+    for pair in [
+        ["LowerGraphics", "Fishing"], ["CameraMode", "Fishing"], ["Zoom", "Fishing"], ["LookDown", "Fishing"], ["Blur", "Fishing"],
+        ["AppraisePass", "Appraise"], ["KeepShiny", "Appraise"], ["KeepSparkling", "Appraise"], ["UseConfirm", "Appraise"],
+        ["SwapEnabled", "Duplicates"]
+    ] {
+        key := pair[1], section := pair[2]
+        IniWrite(UI[key].Value ? "1" : "0", CFG_FILE, section, key)
+    }
+    for pair in [["FishName", "Appraise"], ["WaitMs", "Appraise"], ["MinCopies", "Duplicates"], ["CopyCount", "Duplicates"], ["SlotCols", "Duplicates"], ["StepX", "Duplicates"], ["StepY", "Duplicates"]]
+        IniWrite(UI[pair[1]].Value, CFG_FILE, pair[2], pair[1])
+    for key, value in COORDS
+        IniWrite(value, CFG_FILE, "Calibration", key)
+    targets := GetCheckedMutations()
+    for item in MUTATIONS
+        IniWrite(targets.Has(item[1]) ? "1" : "0", CFG_FILE, "Targets", item[1])
+    if showMessage {
+        Log("Settings saved to FischOS.ini.")
+        MsgBox("Settings saved.", APP_NAME, "Iconi")
+    }
+}
+
+ApplySettingsToUi() {
+    global SETTINGS, UI, COORDS
+    for key in ["LowerGraphics", "CameraMode", "Zoom", "LookDown", "Blur", "AppraisePass", "KeepShiny", "KeepSparkling", "UseConfirm", "SwapEnabled"]
+        UI[key].Value := SETTINGS[key] ? 1 : 0
+    for key in ["FishName", "WaitMs", "MinCopies", "CopyCount", "SlotCols", "StepX", "StepY"]
+        UI[key].Value := SETTINGS[key]
+    lv := UI["MutationList"]
+    Loop lv.GetCount() {
+        row := A_Index
+        name := lv.GetText(row, 1)
+        if SETTINGS["Targets"].Has(name) && SETTINGS["Targets"][name]
+            lv.Modify(row, "Check")
+    }
+    UI["CoordAppraise"].Text := COORDS["AppraiseX"] ? "F5 Appraise button: " COORDS["AppraiseX"] ", " COORDS["AppraiseY"] : "F5 Appraise button: not set"
+    UI["CoordConfirm"].Text := COORDS["ConfirmX"] ? "F6 Confirmation button: " COORDS["ConfirmX"] ", " COORDS["ConfirmY"] : "F6 Confirmation button: not set"
+    UI["CoordSlot"].Text := COORDS["SlotX"] ? "F7 First duplicate slot: " COORDS["SlotX"] ", " COORDS["SlotY"] : "F7 First duplicate slot: not set"
+    UpdateRoiLabel()
+}
+
+GetCheckedMutations() {
+    global UI
+    checked := Map()
+    if !UI.Has("MutationList")
+        return checked
+    lv := UI["MutationList"]
+    row := 0
+    while row := lv.GetNext(row, "Checked")
+        checked[lv.GetText(row, 1)] := true
+    return checked
+}
+
+; ----------------------------- FISHING GATE ---------------------------------
+
+StartFishingGate() {
+    MsgBox("The fishing/reel engine is not enabled in this starter build. The newest Asphalt Cake channel release I could verify is not confirmed to be an AHK script, and Fisch's reel bar needs a tested image-tracking profile for your exact resolution. FischOS will not pretend a timed click loop is a reliable fishing macro.", APP_NAME, "Icon!")
+}
+
+; ----------------------------- LOGGING / HELPERS ----------------------------
+
+BuildMutationList() {
+    global MUTATIONS
+    MUTATIONS := [
+        ["Jack-o'", "0.00%"], ["Petrified", "0.06%"], ["Gusty", "0.11%"], ["Mourned", "0.02%"],
+        ["Eldritch", "0.01%"], ["Shrouded", "0.02%"], ["Bioluminescent", "0.42%"], ["Doomed", "0.02%"],
+        ["Fallen", "0.04%"], ["Grim", "0.02%"], ["Vile", "0.02%"], ["Abyssal", "0.11%"],
+        ["Mythical", "0.02%"], ["Spirit", "0.03%"], ["Greedy", "0.03%"], ["Boreal", "0.04%"],
+        ["Crimson", "0.06%"], ["Entrenched", "0.21%"], ["Pumpkin", "0.06%"], ["Vined", "0.08%"],
+        ["Fossilized", "0.08%"], ["Hexed", "0.32%"], ["Scorched", "0.19%"], ["Honey", "0.06%"],
+        ["Lunar", "0.42%"], ["Midas", "0.06%"], ["Webbed", "0.04%"], ["Electric", "0.32%"],
+        ["Coral", "0.11%"], ["Silver", "0.32%"], ["Glossy", "0.53%"], ["Albino", "0.63%"],
+        ["Darkened", "0.63%"], ["Frozen", "0.21%"], ["Mosaic", "0.21%"], ["Negative", "0.63%"],
+        ["Translucent", "0.42%"], ["Amber", "0.17%"], ["Poisoned", "0.11%"], ["Decayed", "0.11%"],
+        ["Corn", "0.00%"]
+    ]
+}
+
+Log(message) {
+    global LOG_LINES, UI
+    stamp := FormatTime(, "HH:mm:ss")
+    entry := "[" stamp "] " message
+    LOG_LINES.Push(entry)
+    if LOG_LINES.Length > 250
+        LOG_LINES.RemoveAt(1)
+    if UI.Has("LogList") {
+        UI["LogList"].Add([entry])
+        while UI["LogList"].GetCount() > 250
+            UI["LogList"].Delete(1)
+    }
+}
+
+ClearLog() {
+    global LOG_LINES, UI
+    LOG_LINES := []
+    while UI["LogList"].GetCount() > 0
+        UI["LogList"].Delete(1)
+    Log("Log cleared.")
+}
+
+ReadPositiveInt(value, fallback) {
+    try {
+        n := Integer(value)
+    } catch {
+        return fallback
+    }
+    return n > 0 ? n : fallback
+}
+
+Clamp(value, low, high) => Min(Max(value, low), high)
+
+QuitApp() {
+    global IS_APPRAISING
+    IS_APPRAISING := false
+    SetTimer(AppraiseStep, 0)
+    try SaveAllSettings(false)
+    ExitApp()
+}
+
+; Apply saved values after the GUI controls exist.
+ApplySettingsToUi()
